@@ -28,18 +28,26 @@
 }
 
 html, body { background: var(--bg); }
-::selection { background: var(--gold); color: #140d0b; }
+*::selection { background: var(--gold); color: #140d0b; }
 
 /* ---------- story & passage ---------- */
+/* The type grows with the window (about 19px on a phone, up to 28px on a
+   large monitor) and the column is measured in em, so the page fills
+   wide screens instead of leaving empty margins. --brick and --vine are
+   pictures drawn by Story JavaScript (section 8). */
 tw-story {
   box-sizing: border-box;
   min-height: 100vh;
-  padding: 3rem 1.25rem 4rem;
-  background: radial-gradient(ellipse at 50% 0%, #2e1a13 0%, var(--bg) 70%);
-  border: 5px solid var(--blood);
+  padding: clamp(1rem, 3vw, 3rem) clamp(.5rem, 2.5vw, 2.5rem) 4rem;
+  background: radial-gradient(ellipse at 50% 30%, rgba(46, 26, 19, .35) 0%, rgba(20, 13, 11, .6) 80%), var(--brick, none) repeat;
+  background-size: auto, 192px;
+  background-attachment: fixed;
+  border: 32px solid #3a2219;
+  border-image: var(--vine) 16 round;
+  image-rendering: pixelated;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 1.25rem;
+  font-size: clamp(1.15rem, .9rem + .5vw, 1.55rem);
   line-height: 1.6;
   overflow-x: hidden;
 }
@@ -48,13 +56,14 @@ tw-passage {
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  max-width: 44rem;
+  max-width: 44em;
   margin: 0 auto;
-  padding: 2.75rem 2.5rem 1.75rem;
+  padding: 2.75rem clamp(1rem, 3vw, 2.5rem) 1.75rem;
   background: var(--panel) linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(0, 0, 0, .2));
+  image-rendering: auto;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 1.2em;
+  font-size: 1em;
   line-height: 1.6;
   border: 2px solid var(--gold);
   outline: 1px solid rgba(201, 162, 74, .45);
@@ -120,9 +129,38 @@ tw-link[data-key]::before {
 tw-link.visited[data-key]::before { background: var(--muted); }
 tw-link[data-key]:hover::before { background: #140d0b; color: var(--gold); }
 
+/* ---------- who you are, and which account ---------- */
+.whobar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .1em 1em;
+  margin: 0 0 1rem;
+  padding: .2em .7em;
+  border: 1px solid rgba(201, 162, 74, .5);
+  background: rgba(0, 0, 0, .35);
+  color: var(--muted);
+  font-family: var(--pixel);
+  font-size: .95em;
+  line-height: 1.3;
+}
+.who-name { color: var(--gold-bright); }
+.who-acct { color: var(--gold); letter-spacing: .12em; text-transform: uppercase; }
+.acct {
+  margin-left: .3em;
+  color: var(--muted);
+  font-family: var(--pixel);
+  font-size: .8em;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.locked-hint { display: block; margin-top: .4em; color: var(--muted); font-style: italic; }
+.unlock[hidden], .locked[hidden] { display: none; }
+
 /* ---------- pictures ---------- */
 .scene {
-  margin: 0 0 1.4rem;
+  max-width: calc(55vh * 16 / 9);
+  margin: 0 auto 1.4rem;
   padding: 6px 6px 2px;
   background: var(--screen);
   border: 2px solid var(--gold);
@@ -180,6 +218,79 @@ html.art-mono .ending.true-ending { box-shadow: none; outline: 3px solid var(--g
   text-align: center;
   letter-spacing: .03em;
 }
+
+/* ---------- things to look at (click parts of a picture) ---------- */
+span.look { display: none; } /* raw hotspot text, before the script moves it */
+.look-layer { position: absolute; inset: 0; z-index: 1; }
+.look-spot {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline: 1px dashed transparent;
+  outline-offset: -1px;
+}
+.look-spot:hover,
+.look-spot:focus-visible { outline-color: var(--gold-bright); background: rgba(236, 200, 106, .12); }
+.look-spot[aria-expanded="true"] { outline: 1px solid var(--gold-bright); }
+html.look-debug .look-spot { outline-color: #ff55ff; }
+.look-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1em;
+  margin-top: 2px;
+  padding: .15em .5em;
+  border-top: 1px solid rgba(201, 162, 74, .35);
+  color: var(--muted);
+  font-family: var(--pixel);
+  font-size: .95em;
+}
+.look-bar.hovering .look-hint { color: var(--gold-bright); }
+.look-panel {
+  margin: 4px 0;
+  padding: .55em .8em .7em;
+  border: 1px solid var(--gold);
+  background: #0d0807;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: .95em;
+  line-height: 1.45;
+}
+.look-panel[hidden] { display: none; }
+.look-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+.look-name { color: var(--gold); font-family: var(--pixel); font-size: 1.25em; letter-spacing: .05em; }
+.look-close {
+  padding: 0 .3em;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--pixel);
+  font-size: 1.2em;
+  cursor: pointer;
+}
+.look-close:hover, .look-close:focus-visible { color: var(--gold-bright); }
+.look-info { margin: .2em 0 0; }
+.look-cite {
+  margin-top: .6em;
+  padding-top: .35em;
+  border-top: 1px dashed rgba(201, 162, 74, .35);
+  color: var(--muted);
+  font-size: .8em;
+}
+.look-feel { margin: .6em 0 0; padding-left: .8em; border-left: 2px solid var(--gold); font-style: italic; }
+.look-who {
+  display: block;
+  color: var(--gold);
+  font-family: var(--pixel);
+  font-size: .9em;
+  font-style: normal;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+html.art-mono .look-panel { border-width: 3px; border-radius: 12px; background: #000; }
 
 .icon-frame { margin: 1.2rem auto 0; text-align: center; }
 .icon-img {
@@ -331,7 +442,8 @@ html.notes-off .fn-pop { display: none; }
   font-size: .85em;
 }
 .toolbar tw-link,
-.toolbar .notes-toggle {
+.toolbar .notes-toggle,
+.toolbar .music-toggle {
   margin: 0;
   padding: 0;
   border: 0;
@@ -342,14 +454,35 @@ html.notes-off .fn-pop { display: none; }
   cursor: pointer;
 }
 .toolbar tw-link:hover,
-.toolbar .notes-toggle:hover { background: none; color: var(--gold-bright); text-decoration: underline; }
+.toolbar .notes-toggle:hover,
+.toolbar .music-toggle:hover { background: none; color: var(--gold-bright); text-decoration: underline; }
 
 /* ---------- sources page ---------- */
 .source { margin: .5em 0; padding-left: 1.5em; text-indent: -1.5em; }
 
+/* ---------- wide screens: picture beside the text ----------
+   On a landscape screen the first picture floats left and the text wraps
+   beside and then under it (see spread() in Story JavaScript). When the text
+   is too short to sit beside it, the picture stays centred on top instead. */
+@media (min-width: 1000px) and (min-aspect-ratio: 4/3) {
+  tw-passage.has-scene { max-width: min(56em, 100%); }
+  .scene.lead:not(.beside) { max-width: calc(46vh * 16 / 9); }
+  .scene.lead.beside {
+    float: left;
+    width: min(50%, calc(70vh * 16 / 9));
+    max-width: none;
+    margin: .35rem 2.2rem 1rem 0;
+  }
+  .ending, .endings-list, .fn-notes, .toolbar, .icon-frame { clear: both; }
+}
+/* ---------- tall or narrow screens: picture above, never taller than half the screen ---------- */
+@media (max-aspect-ratio: 4/3) {
+  .scene { max-width: calc(50vh * 16 / 9); }
+}
+
 /* ---------- phones ---------- */
 @media (max-width: 600px) {
-  tw-story { padding: 1rem .5rem 2rem; border-width: 3px; font-size: 1.1rem; }
+  tw-story { padding: .75rem .25rem 2rem; border-width: 16px; }
   tw-passage { padding: 2.4rem 1rem 1.25rem; outline: none; }
 }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* =====================================================================
    THE MARTYRDOM OF PAPYLUS, CARPUS, AND AGATHONICE  -  Story JavaScript
@@ -361,6 +494,7 @@ html.notes-off .fn-pop { display: none; }
      4. endings tracker        (<div class="ending" ...>)
      5. number-key choices     (keys 1-9 click the links in a passage)
      6. SCENE LIBRARY          (Oregon-Trail-style pixel pictures)
+     6c. things to look at     (<span class="look" ...> inside a scene)
      7. wiring it all to Harlowe
    See the "Author Guide" passage for copy-paste examples.
    ===================================================================== */
@@ -381,11 +515,16 @@ html.notes-off .fn-pop { display: none; }
                                    handy while you are still writing endings) */
     SHOW_ENDING_TOTALS: true,
 
+    /* true -> outlines every clickable thing in the pictures and shows the
+       picture's x,y under the mouse: use it while placing new ones. */
+    LOOK_DEBUG: false,
+
     /* Each tradition keeps its own list of endings. An ending belongs to the
        tradition named in its data-tradition="..." (the first one if left out). */
     TRADITIONS: [
-      { id: 'original',  name: 'Original Greek and Latin', short: 'Original' },
-      { id: 'recension', name: 'Latin Recension',          short: 'Recension' }
+      { id: 'greek',      name: 'Greek account',   short: 'Greek' },
+      { id: 'latin',      name: 'Latin account',   short: 'Latin' },
+      { id: 'menologion', name: 'Menologion',      short: 'Menologion' }
     ]
   };
 
@@ -508,7 +647,10 @@ html.notes-off .fn-pop { display: none; }
     for (var i = 0; i < CONFIG.TRADITIONS.length; i++) if (CONFIG.TRADITIONS[i].id === id) return CONFIG.TRADITIONS[i];
     return { id: id, name: id, short: id };
   }
-  function currentTrad() { return load('tradition', CONFIG.TRADITIONS[0].id); }
+  function currentTrad() {
+    var t = load('tradition', CONFIG.TRADITIONS[0].id);
+    return CONFIG.TRADITIONS.some(function (x) { return x.id === t; }) ? t : CONFIG.TRADITIONS[0].id;
+  }
 
   var endingCache = null;
   function allEndings(trad) {
@@ -558,13 +700,20 @@ html.notes-off .fn-pop { display: none; }
       el.innerHTML =
         '<div class="ending-label">' + esc(tradInfo(trad).short) + ' · ' +
         (n ? 'Ending ' + esc(n) + (TOTALS ? ' of ' + allEndings(trad).length : '') : 'Ending') +
-        (isTrue ? ' · True Ending' : '') + '</div>' +
+        (isTrue ? ' · True to the account' : ' · What if?') + '</div>' +
         '<div class="ending-name">' + (isTrue ? '✠ ' : '') + esc(title) + (isTrue ? ' ✠' : '') + '</div>' +
         '<div class="ending-count">' + tally(trad, ' of ') + ' endings discovered</div>';
     });
     each(document.querySelectorAll('.endings-count'), function (el) {
       var t = currentTrad();
       setText(el, tradInfo(t).short + ' endings: ' + tally(t, '/'));
+    });
+    /* <span class="unlock" data-needs="menologion"> shows only once an ending of that account is found;
+       <span class="locked" data-needs="menologion"> shows only until then */
+    each(passage.querySelectorAll('.unlock[data-needs], .locked[data-needs]'), function (el) {
+      var open = foundCount(el.getAttribute('data-needs')) > 0;
+      var hide = el.classList.contains('unlock') ? !open : open;
+      if (el.hidden !== hide) el.hidden = hide;
     });
     each(passage.querySelectorAll('.endings-list:not([data-done])'), function (el) {
       el.setAttribute('data-done', '');
@@ -603,7 +752,7 @@ html.notes-off .fn-pop { display: none; }
   function numberLinks(passage) {
     var i = 0;
     each(passage.querySelectorAll('tw-link'), function (a) {
-      var skip = a.closest('.toolbar') || a.closest('tw-sidebar') || a.closest('.no-number');
+      var skip = a.closest('.toolbar') || a.closest('tw-sidebar') || a.closest('.no-number') || a.closest('[hidden]');
       if (!skip) i++;
       var want = (!skip && i <= 9) ? String(i) : null;
       if (a.getAttribute('data-key') !== want) {
@@ -880,6 +1029,28 @@ html.notes-off .fn-pop { display: none; }
     for (var i = -12; i <= 12; i += 6) g.line(cx + i - 3, base - 1, cx + i + 3, base - 9 + Math.abs(i) / 2, K);
   }
 
+  /* mirror(rows): the same sprite facing the other way */
+  function mirror(rows) { return rows.map(function (r) { return r.split('').reverse().join(''); }); }
+  var OFFERING_L = mirror(OFFERING);
+  var HORSE_R = [ /* a horse facing right, 14 x 8; legs swap with the frame */
+    '..........HHH.', '.........HHHH.', '..HHHHHHHHHH..', 'HHHHHHHHHHH...', 'H.HHHHHHHHH...', '..HHHHHHHH....'
+  ];
+  var HORSE_LEGS = ['..H..H..H...H.', '.H...H...H..H.'];
+  function horse(g, x, y, t) { var l = HORSE_LEGS[(t >> 1) & 1]; fig(g, HORSE_R.concat([l, l]), x, y, { H: N }, 2); }
+  /* a simple room, used by the hearth and the empty house */
+  function room(g, t, lit) {
+    g.rect(0, 0, W, 64, lit ? [N, Y, 3] : [N, K, 6]);
+    g.rect(0, 0, W, 5, [N, K, 10]);
+    for (var bx = 0; bx < W; bx += 40) g.rect(bx, 5, 3, 3, [N, K, 10]);
+    g.rect(18, 12, 22, 20, K); g.rect(19, 13, 20, 18, lit ? [B, LB, 6] : [K, B, 5]); g.rect(28, 13, 2, 18, K); g.rect(19, 21, 20, 2, K);
+    g.rect(124, 14, 26, 50, K); g.rect(126, 16, 22, 48, lit ? [Y, WH, 6] : [D, L, 4]);
+    g.rect(52, 24, 24, 2, N); g.rect(60, 21, 8, 3, lit ? Y : D);
+    if (lit) { g.circle(66, 17, 7, [-1, Y, 2]); g.px(66, 19, (t & 1) ? Y : WH); g.px(66, 18, Y); g.px(66, 20, LR); }
+    g.rect(0, 64, W, 26, [N, K, 6]);
+    for (var fx = 0; fx < W; fx += 16) g.rect(fx, 64, 1, 26, [N, K, 12]);
+    g.rect(88, 60, 26, 3, N); g.rect(88, 60, 26, 1, Y); g.rect(90, 63, 2, 10, N); g.rect(110, 63, 2, 10, N);
+  }
+
   var SCENES = {
 
     /* Title: the acropolis of Pergamum at dusk */
@@ -1026,9 +1197,8 @@ html.notes-off .fn-pop { display: none; }
         /* townspeople */
         var r = g.rng(42);
         for (var p = 0; p < 7; p++) person(g, 46 + p * 10 + Math.floor(r() * 4), 56 + Math.floor(r() * 4), [B, M, G, N, R, C, D][p], K, N);
-        /* Agathonice and her son in front */
+        /* Agathonice in front */
         person(g, 66, 62, B, B, N, null, 2);
-        fig(g, CHILD, 78, 72, { H: K, S: N, R: Y }, 2);
       }
     },
 
@@ -1094,6 +1264,186 @@ html.notes-off .fn-pop { display: none; }
           g.ring(p[0] + 5, p[1] + 3 + bob, 5, Y);
           person(g, p[0], p[1] + bob, WH, j === 2 ? B : K, N, null, 2);
         });
+      }
+    }
+
+    /* The Menologion: bound to the governor's horses on the road to Sardis */
+    , sardis: {
+      animate: true,
+      draw: function (g, t) {
+        g.vgrad(0, 52, [B, M, LR, Y]);
+        /* the crumbling acropolis of Sardis */
+        g.poly([88, 52, 104, 32, 112, 35, 122, 22, 134, 28, 146, 19, 160, 25, 160, 60, 88, 60], [N, K, 6]);
+        g.rect(117, 17, 12, 4, L); g.rect(117, 17, 12, 1, WH);
+        for (var x = 118; x < 129; x += 3) g.rect(x, 11, 1, 6, WH);
+        g.poly([116, 11, 123, 7, 130, 11], WH);
+        /* near hills and the road */
+        g.poly([0, 54, 30, 46, 60, 52, 90, 48, 160, 57, 160, 90, 0, 90], [N, G, 5]);
+        g.poly([0, 78, 160, 58, 160, 66, 0, 90], [N, Y, 5]);
+        /* dust behind the horse */
+        var r = g.rng((t >> 1) * 5 + 3);
+        for (var k = 0; k < 22; k++) g.circle(76 + r() * 18, 62 + r() * 10, 1, [-1, Y, 6]);
+        /* the governor on horseback */
+        var step = (t >> 1) & 1;
+        person(g, 98, 38, R, L, N, null, 2);
+        var HORSE = [
+          '..........HHH.',
+          '.........HHHH.',
+          '..HHHHHHHHHH..',
+          'HHHHHHHHHHH...',
+          'H.HHHHHHHHH...',
+          '..HHHHHHHH....',
+          '..H.H...H.H...',
+          '..H.H...H.H...'
+        ];
+        var LEGS = ['..H..H..H...H.', '.H...H...H..H.'];
+        fig(g, HORSE.slice(0, 6).concat([LEGS[step], LEGS[step]]), 88, 56, { H: N }, 2);
+        /* ropes back to the two prisoners */
+        g.line(89, 62, 72, 58, Y); g.line(61, 59, 52, 61, Y);
+        person(g, 62, 51 + step, L, WH, N, null, 2);   /* Karpos */
+        person(g, 42, 54 + (1 - step), LB, K, N, null, 2); /* Papylos */
+        /* Agathodorus, far behind */
+        person(g, 7, 71, N, K, N, null, 1);
+      }
+    }
+
+    /* The court clerk takes down every question and answer */
+    , scribe: {
+      animate: true,
+      draw: function (g, t) {
+        g.rect(0, 0, W, 62, [L, D, 4]);
+        for (var row = 0, y = 7; y < 62; y += 8, row++) {
+          g.rect(0, y, W, 1, D);
+          for (var x = (row % 2) * 10; x < W; x += 20) g.rect(x, y - 7, 1, 7, D);
+        }
+        g.rect(3, 8, 40, 34, N);
+        for (var sy = 0; sy < 3; sy++) {
+          g.rect(3, 18 + sy * 11, 40, 1, K);
+          for (var sx = 0; sx < 6; sx++) { g.circle(8 + sx * 6, 13 + sy * 11, 2, (sx + sy) % 3 ? WH : Y); g.px(8 + sx * 6, 13 + sy * 11, N); }
+        }
+        g.rect(60, 10, 20, 24, K); g.rect(61, 11, 18, 22, [LB, LC, 8]); g.rect(69, 11, 2, 22, K); g.rect(61, 21, 18, 2, K);
+        g.rect(0, 62, W, 28, N);
+        for (var fy = 66, k = 2; fy < H; fy += k, k++) g.rect(0, fy, W, 1, [N, K, 8]);
+        g.rect(98, 54, 58, 8, L); g.rect(98, 54, 58, 1, WH);
+        fig(g, SEATED, 110, 30, { H: K, S: N, W: WH, M: M }, 2);
+        person(g, 28, 44, G, D, N, OFFERING, 2);
+        g.rect(22, 60, 32, 4, N); g.rect(22, 60, 32, 1, Y); g.rect(24, 64, 2, 10, N); g.rect(50, 64, 2, 10, N);
+        g.rect(36, 57, 12, 3, [N, Y, 6]); g.rect(37, 58, 10, 1, K);
+        var st = 40 + (t % 6); g.line(st, 52, st + 2, 57, Y);
+        person(g, 72, 58, L, K, N, null, 2);
+      }
+    },
+
+    /* Carpus teaches the proconsul about the true God */
+    speech: {
+      animate: true,
+      draw: function (g, t) {
+        g.vgrad(0, 62, [LB, LC, WH]);
+        g.rect(0, 0, W, 4, L);
+        [12, 36, 124, 148].forEach(function (cx) {
+          g.rect(cx - 4, 6, 8, 56, WH); g.rect(cx - 2, 6, 1, 56, L); g.rect(cx + 1, 6, 1, 56, L);
+          g.rect(cx - 6, 3, 12, 3, WH); g.rect(cx - 6, 58, 12, 4, L);
+        });
+        g.rect(52, 44, 14, 18, L); g.rect(52, 44, 14, 1, WH); g.rect(54, 50, 10, 1, D);
+        g.sprite(FIGURE, 54, 22, { H: L, S: L, R: WH }, 2);
+        g.rect(0, 62, W, 28, [L, D, 6]);
+        for (var x = 0; x < W; x += 20) g.rect(x, 62, 1, 28, D);
+        g.rect(96, 52, 60, 10, L); g.rect(96, 52, 60, 1, WH);
+        fig(g, SEATED, 112, 28, { H: K, S: N, W: WH, M: M }, 2);
+        person(g, 70, 38, LB, K, N, OFFERING, 3);
+        for (var i = 0; i < 3; i++) { var a = (t + i * 4) % 12; g.px(90 + a * 1.5, 46 - a, Y); g.px(91 + a * 1.5, 46 - a, Y); }
+        crowd(g, 80, [K, D, N], 4);
+      }
+    },
+
+    /* Hung up and scraped with iron claws */
+    rack: {
+      animate: true,
+      mono: { 8: 4 },
+      draw: function (g, t) {
+        g.fill(D);
+        for (var row = 0, y = 6; y < 74; y += 7, row++) {
+          g.rect(0, y, W, 1, K);
+          for (var x = (row % 2) * 9; x < W; x += 18) g.rect(x, y - 6, 1, 6, K);
+        }
+        g.rect(0, 74, W, 16, [N, K, 8]);
+        g.rect(55, 14, 4, 62, N); g.rect(101, 14, 4, 62, N); g.rect(53, 14, 54, 4, N); g.rect(53, 14, 54, 1, Y);
+        var sway = (t >> 2) & 1;
+        g.line(73, 18, 73 + sway, 22, L); g.line(87, 18, 87 + sway, 22, L);
+        person(g, 70 + sway, 20, WH, K, N, ARMS_UP, 3);
+        var lunge = t % 8 < 4 ? 0 : 3;
+        person(g, 34 + lunge, 52, R, K, N, OFFERING, 2);
+        g.line(46 + lunge, 58, 62 + lunge, 50, L); g.line(62 + lunge, 50, 64 + lunge, 47, WH); g.line(62 + lunge, 50, 65 + lunge, 52, WH);
+        person(g, 114 - lunge, 52, R, K, N, OFFERING_L, 2);
+        g.line(114 - lunge, 58, 98 - lunge, 50, L); g.line(98 - lunge, 50, 96 - lunge, 47, WH); g.line(98 - lunge, 50, 95 - lunge, 52, WH);
+        g.rect(136, 66, 14, 8, K); g.rect(134, 64, 18, 3, L); g.rect(138, 74, 2, 8, K); g.rect(146, 74, 2, 8, K);
+        flames(g, 143, 64, 6, t, 7);
+      }
+    },
+
+    /* Agathonice at home with her children */
+    hearth: {
+      animate: true,
+      draw: function (g, t) {
+        room(g, t, true);
+        g.circle(94, 58, 2, Y); g.circle(100, 58, 1, M); g.circle(103, 58, 1, M); g.circle(106, 58, 1, M);
+        person(g, 66, 48, B, B, N, null, 2);
+        fig(g, CHILD, 54, 60, { H: K, S: N, R: Y }, 2);
+        fig(g, CHILD, 80, 62 - ((t >> 2) & 1), { H: N, S: N, R: G }, 2);
+      }
+    },
+
+    /* Agathodorus in his master's empty house */
+    emptyhouse: {
+      animate: true,
+      draw: function (g, t) {
+        room(g, t, false);
+        g.rect(30, 56, 10, 2, N); g.rect(30, 58, 2, 14, N); g.rect(38, 44, 2, 28, N);
+        g.rect(100, 22, 3, 2, K); g.poly([96, 24, 106, 24, 109, 46, 93, 46], LB); g.line(101, 26, 101, 45, B);
+        var sw = (t >> 1) % 3;
+        person(g, 60, 48, N, K, N, null, 2);
+        g.line(68, 56, 76 + sw, 72, N); g.rect(73 + sw, 71, 7, 2, Y);
+        var r = g.rng(9);
+        for (var i = 0; i < 8; i++) g.px(20 + r() * 18 + Math.sin((t + i * 7) / 5) * 2, 14 + ((r() * 40 + t * 0.6) % 46), L);
+      }
+    },
+
+    /* The road home from Sardis, by night */
+    nightroad: {
+      animate: true,
+      draw: function (g, t) {
+        g.vgrad(0, 58, [K, B, B]);
+        var r = g.rng(17);
+        for (var i = 0; i < 30; i++) { var sx = r() * W, sy = r() * 40; if ((t + i) % 13) g.px(sx, sy, i % 4 ? WH : L); }
+        g.circle(130, 12, 5, [Y, WH, 10]);
+        g.circle(30, 42, 12, [-1, R, 4]);
+        g.poly([0, 58, 8, 44, 16, 47, 26, 36, 38, 41, 50, 38, 62, 58], [K, M, 3]);
+        smoke(g, 30, 34, t, 5);
+        g.poly([0, 58, 60, 54, 110, 60, 160, 52, 160, 90, 0, 90], [G, K, 10]);
+        g.poly([0, 80, 150, 58, 160, 58, 160, 62, 30, 90, 0, 90], [N, K, 8]);
+        person(g, 96, 44 + ((t >> 1) & 1), B, B, N, null, 2);
+      }
+    },
+
+    /* The Menologion: bound to the governor's horses at the gate of Thyatira */
+    gate: {
+      animate: true,
+      draw: function (g, t) {
+        g.vgrad(0, 62, [LB, LC, WH]);
+        g.rect(0, 14, 70, 48, [L, D, 5]);
+        for (var x = 0; x < 70; x += 8) g.rect(x, 10, 4, 4, [L, D, 5]);
+        g.rect(0, 14, 70, 1, WH);
+        g.rect(18, 30, 30, 32, K); g.circle(33, 30, 15, K);
+        g.rect(21, 32, 24, 30, [N, Y, 4]); g.circle(33, 31, 12, [N, Y, 4]);
+        g.rect(0, 62, W, 28, [N, Y, 4]);
+        person(g, 26, 48, M, K, N, null, 1); person(g, 37, 47, G, K, N, null, 1);
+        person(g, 108, 38, R, L, N, null, 2);
+        horse(g, 98, 56, t);
+        var pull = (t >> 1) & 1;
+        person(g, 82, 50, R, L, N, OFFERING_L, 2);
+        g.line(98, 62, 84, 57, Y); g.line(82, 57, 72, 58 + pull, Y); g.line(62, 58, 56, 60 + pull, Y);
+        person(g, 62, 50, L, WH, N, null, 2);
+        person(g, 46, 52, LB, K, N, null, 2);
       }
     }
 
@@ -1369,7 +1719,7 @@ html.notes-off .fn-pop { display: none; }
       }
     },
 
-    /* Agathonice: a mother and son in the market; smoke beyond the roofs */
+    /* Agathonice in the market; smoke beyond the roofs */
     market: {
       animate: true,
       draw: function (b, t) {
@@ -1386,8 +1736,6 @@ html.notes-off .fn-pop { display: none; }
         b.rect(4, 52, 24, 6, 1);
         for (x = 7; x < 27; x += 4) b.circle(x, 51, 1, 1);
         b.sprite(VEILED, 58, 43);
-        b.sprite(M_CHILD, 68, 50);
-        b.rect(65, 52, 3, 1, 1);
         b.sprite(ROBED, 96, 43);
         b.sprite(ROBED, 110, 43);
         ground(b);
@@ -1411,7 +1759,7 @@ html.notes-off .fn-pop { display: none; }
       }
     },
 
-    /* Be convinced: kneeling with her son, watching the smoke rise */
+    /* Be convinced: kneeling alone, watching the smoke rise */
     vigil: {
       animate: true,
       draw: function (b, t) {
@@ -1422,7 +1770,6 @@ html.notes-off .fn-pop { display: none; }
         mflames(b, 84, 24, 5, 6, t, 3);
         msmoke(b, 84, 16, -4, t, -0.15);
         b.sprite(VEILED_KNEEL, 14, 35, 2);
-        b.sprite(M_CHILD, 36, 41, 2);
         ground(b);
       }
     }
@@ -1437,6 +1784,11 @@ html.notes-off .fn-pop { display: none; }
   function mountScenes(passage) {
     each(passage.querySelectorAll('.scene:not([data-done])'), function (el) {
       el.setAttribute('data-done', '');
+      /* take out the things-to-look-at, and the line breaks Harlowe added around them */
+      var looks = Array.prototype.slice.call(el.querySelectorAll('.look'));
+      while (el.firstChild) el.removeChild(el.firstChild);
+      var whoEl = passage.querySelector('.who-name');
+      var who = el.getAttribute('data-who') || (whoEl && whoEl.textContent.trim()) || null;
       var screen = document.createElement('div');
       screen.className = 'scene-screen';
       var caption = el.getAttribute('data-caption');
@@ -1447,6 +1799,10 @@ html.notes-off .fn-pop { display: none; }
         img.src = imgSrc;
         img.alt = caption || '';
         screen.appendChild(img);
+        if (looks.length) {
+          var goImg = function () { addLooks(el, screen, looks, img.naturalWidth, img.naturalHeight, false, who); };
+          if (img.complete && img.naturalWidth) goImg(); else img.addEventListener('load', goImg);
+        }
       } else if (MONO && MONO_SCENES[el.getAttribute('data-mono')]) {
         var mname = el.getAttribute('data-mono'), mdef = MONO_SCENES[mname];
         var mcv = document.createElement('canvas');
@@ -1458,6 +1814,7 @@ html.notes-off .fn-pop { display: none; }
         try { mdef.draw(bits, 0); } catch (e) { console.error('Mono scene "' + mname + '":', e); }
         paintBits(mcv, bits);
         if (mdef.animate && !reduceMotion) animated.push({ cv: mcv, def: mdef, bits: true });
+        var lookGrid = [MW, MH, true];
       } else {
         var name = el.getAttribute('data-scene');
         var def = SCENES[name];
@@ -1475,6 +1832,7 @@ html.notes-off .fn-pop { display: none; }
           caption = '[no scene named "' + name + '"]';
         }
         paint(cv, g);
+        lookGrid = [W, H, false];
       }
       el.appendChild(screen);
       if (caption) {
@@ -1483,7 +1841,148 @@ html.notes-off .fn-pop { display: none; }
         cap.textContent = caption;
         el.appendChild(cap);
       }
+      if (lookGrid && looks.length) addLooks(el, screen, looks, lookGrid[0], lookGrid[1], lookGrid[2], who);
     });
+  }
+
+  /* =====================================================================
+     6c. THINGS TO LOOK AT  -  click part of a picture to learn about it
+     ---------------------------------------------------------------------
+     Put these inside a scene's div, one per line:
+       <div class="scene" data-scene="tribunal" data-caption="..." data-who="Papylus">
+       <span class="look" data-at="104,26,22,36" data-name="The proconsul">What it is.<span class="feel">What Papylus feels about it.</span></span>
+       </div>
+     data-at is x,y,width,height on the picture's grid (160 x 90 for drawn
+     scenes; the image's own pixels for data-img pictures). Later lines sit
+     on top of earlier ones where they overlap. The feel part is optional,
+     and so is the text before it; data-who names whose thoughts they are.
+     One-colour pictures use data-mono-at (128 x 72 grid) instead; a thing
+     with no data-mono-at cannot be clicked in one-colour mode.
+     Set LOOK_DEBUG to true in SETTINGS to see every box while placing them.
+     ===================================================================== */
+  var debugLooks = !!CONFIG.LOOK_DEBUG;
+  if (debugLooks) document.documentElement.classList.add('look-debug');
+  var LOOK_HINT = 'Click the picture to look around';
+
+  function addLooks(el, screen, looks, gw, gh, mono, who) {
+    if (!gw || !gh) return;
+    var layer = document.createElement('div');
+    layer.className = 'look-layer';
+    var spots = [];
+    looks.forEach(function (l) {
+      var name = l.getAttribute('data-name') || 'Something';
+      /* <span class="look-label">$P</span> inside a look names it from a story
+         variable, so the label follows the account (Papylus / Pamfilus / Papylos) */
+      var lab = l.querySelector('.look-label');
+      if (lab) { name = lab.textContent.trim() || name; lab.parentNode.removeChild(lab); }
+      if (who && name === who) name = 'Yourself';
+      var at = l.getAttribute(mono ? 'data-mono-at' : 'data-at');
+      if (!at) return;
+      var n = at.split(',').map(Number);
+      if (n.length !== 4 || n.some(isNaN)) { console.error('Look "' + name + '": data-at should be x,y,width,height'); return; }
+      var feel = l.querySelector('.feel');
+      if (feel) feel.parentNode.removeChild(feel);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'look-spot';
+      b.style.left = (n[0] / gw * 100) + '%';
+      b.style.top = (n[1] / gh * 100) + '%';
+      b.style.width = (n[2] / gw * 100) + '%';
+      b.style.height = (n[3] / gh * 100) + '%';
+      b.setAttribute('aria-label', 'Look at ' + name);
+      b.setAttribute('aria-expanded', 'false');
+      b._look = { name: name, info: l, feel: feel, who: who, src: l.getAttribute('data-src'), loc: l.getAttribute('data-loc') };
+      b.addEventListener('mouseenter', function () { hint(el, name); });
+      b.addEventListener('focus', function () { hint(el, name); });
+      b.addEventListener('mouseleave', function () { hint(el); });
+      b.addEventListener('blur', function () { hint(el); });
+      layer.appendChild(b);
+      spots.push(b);
+    });
+    if (!spots.length) return;
+    screen.appendChild(layer);
+
+    var bar = document.createElement('div');
+    bar.className = 'look-bar';
+    bar.innerHTML = '<span class="look-hint"></span><span class="look-seen"></span>';
+    var panel = document.createElement('div');
+    panel.className = 'look-panel';
+    panel.hidden = true;
+    panel.setAttribute('aria-live', 'polite');
+    el.appendChild(bar);
+    el.appendChild(panel);
+    el._looks = { spots: spots, seen: 0 };
+    hint(el);
+    updateSeen(el);
+
+    if (debugLooks) {
+      screen.addEventListener('mousemove', function (e) {
+        var r = screen.getBoundingClientRect();
+        var x = Math.floor((e.clientX - r.left) / r.width * gw), y = Math.floor((e.clientY - r.top) / r.height * gh);
+        bar.querySelector('.look-seen').textContent = 'x ' + x + ', y ' + y;
+      });
+    }
+  }
+
+  function hint(el, name) {
+    var bar = el.querySelector('.look-bar');
+    if (!bar) return;
+    bar.classList.toggle('hovering', !!name);
+    setText(bar.querySelector('.look-hint'), name ? 'Look at: ' + name : LOOK_HINT);
+  }
+  function updateSeen(el) {
+    if (debugLooks) return;
+    var s = el._looks;
+    setText(el.querySelector('.look-seen'), s.seen + ' of ' + s.spots.length + ' seen');
+  }
+
+  function closeLook(el) {
+    if (!el || !el._looks) return;
+    el.querySelector('.look-panel').hidden = true;
+    el._looks.spots.forEach(function (s) { s.setAttribute('aria-expanded', 'false'); });
+  }
+  function closeAllLooks() { each(document.querySelectorAll('.scene'), closeLook); }
+
+  function openLook(spot) {
+    var el = spot.closest('.scene'), lk = spot._look;
+    if (spot.getAttribute('aria-expanded') === 'true') { closeLook(el); return; }
+    closeLook(el);
+    var panel = el.querySelector('.look-panel');
+    panel.innerHTML = '';
+    var head = document.createElement('div');
+    head.className = 'look-head';
+    head.innerHTML = '<span class="look-name"></span><button type="button" class="look-close" aria-label="Close">x</button>';
+    head.firstChild.textContent = lk.name;
+    panel.appendChild(head);
+    if (lk.info.textContent.trim()) {
+      var info = document.createElement('div');
+      info.className = 'look-info';
+      each(lk.info.childNodes, function (c) { info.appendChild(c.cloneNode(true)); });
+      panel.appendChild(info);
+    }
+    if (lk.feel) {
+      var feel = document.createElement('div');
+      feel.className = 'look-feel';
+      if (lk.who) {
+        var w = document.createElement('span');
+        w.className = 'look-who';
+        w.textContent = lk.who;
+        feel.appendChild(w);
+      }
+      each(lk.feel.childNodes, function (c) { feel.appendChild(c.cloneNode(true)); });
+      panel.appendChild(feel);
+    }
+    if (lk.src || lk.loc) {
+      var cite = document.createElement('div');
+      cite.className = 'look-cite';
+      var c = lk.src ? (getSources()[lk.src] || esc(lk.src)) : '';
+      if (lk.loc) c = (c ? c.replace(/\.\s*$/, '') + ', ' : '') + esc(lk.loc) + '.';
+      cite.innerHTML = 'Source: ' + c;
+      panel.appendChild(cite);
+    }
+    panel.hidden = false;
+    spot.setAttribute('aria-expanded', 'true');
+    if (!spot._seen) { spot._seen = true; el._looks.seen++; updateSeen(el); }
   }
 
   var frame = 0;
@@ -1500,14 +1999,61 @@ html.notes-off .fn-pop { display: none; }
   }, 140);
 
   /* ---------- 7. wiring ---------- */
+  /* On wide screens the first picture floats left and the text wraps
+     beside and then under it, so there is no empty column. If the text
+     after the picture fills less than three quarters of its height (the title
+     page, say), the picture goes back on top instead, so there is no gap
+     beside it. The decision is measured once per passage and screen width. */
+  var SPREAD_STOP = '.ending, .endings-list, .fn-notes, .toolbar, .icon-frame';
+  var WIDE = window.matchMedia('(min-width: 1000px) and (min-aspect-ratio: 4/3)');
+  function spread(p) {
+    var sc = p.querySelector('.scene');
+    p.classList.toggle('has-scene', !!sc);
+    if (!sc) return;
+    sc.classList.add('lead');
+    if (!WIDE.matches) { sc.classList.remove('beside'); return; }
+    var key = window.innerWidth + 'x' + window.innerHeight;
+    if (sc._layout === key) return;
+    sc.style.marginBottom = '';
+    sc.classList.add('beside');                 /* try it floated, and measure */
+    var par = sc.parentNode, stop = null;
+    for (var n = sc.nextSibling; n; n = n.nextSibling) {
+      if (n.nodeType === 1 && (n.matches(SPREAD_STOP) || n.querySelector('.toolbar, .endings-list, .ending'))) { stop = n; break; }
+    }
+    /* measure up to the last real content, ignoring trailing line breaks */
+    var last = stop ? stop.previousSibling : par.lastChild;
+    while (last && last !== sc && (last.nodeType === 3 ? !last.nodeValue.trim() : /^(BR|TW-CONSECUTIVE-BR)$/.test(last.nodeName))) last = last.previousSibling;
+    if (!last || last === sc) { sc.classList.remove('beside'); return; }
+    var r = document.createRange();
+    r.setStartAfter(sc);
+    r.setEndAfter(last);
+    var scr = sc.querySelector('.scene-screen') || sc, pic = scr.getBoundingClientRect();
+    if (pic.height < 40) return;                /* picture not drawn yet: decide later */
+    sc._layout = key;
+    var textBottom = r.getBoundingClientRect().bottom;
+    if (textBottom < pic.top + pic.height * 0.75) { sc.classList.remove('beside'); return; }
+    /* if only a little text spills under the picture (the last choice, say),
+       keep it all beside the picture instead of splitting it */
+    var base = parseFloat(getComputedStyle(sc).marginBottom), bottom = sc.getBoundingClientRect().bottom;
+    for (var i = 0; i < 3; i++) {
+      var over = textBottom - bottom;
+      if (over <= base || over > pic.height * 0.4) break;
+      sc.style.marginBottom = (over + 4) + 'px';
+      textBottom = r.getBoundingClientRect().bottom;
+    }
+  }
+  window.addEventListener('resize', function () { each(document.querySelectorAll('tw-passage'), spread); });
+
   function processAll() {
     each(document.querySelectorAll('tw-passage'), function (p) {
       mountScenes(p);
       processNotes(p);
       processEndings(p);
       numberLinks(p);
+      spread(p);
     });
     applyNotes();
+    labelMusic();
   }
 
   var scheduled = false;
@@ -1526,7 +2072,11 @@ html.notes-off .fn-pop { display: none; }
       if (pop && pop._ref === ref) closePop(); else openPop(ref);
       return;
     }
+    var spot = t.closest('.look-spot');
+    if (spot) { openLook(spot); return; }
+    if (t.closest('.look-close')) { closeLook(t.closest('.scene')); return; }
     if (t.closest('.notes-toggle')) { toggleNotes(); return; }
+    if (t.closest('.music-toggle')) { musicWanted = false; toggleMusic(); return; }
     var tab = t.closest('.endings-tab');
     if (tab) {
       save('tradition', tab.getAttribute('data-trad'));
@@ -1553,86 +2103,738 @@ html.notes-off .fn-pop { display: none; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
-    if (e.key === 'Escape') { closePop(); return; }
+    if (e.key === 'Escape') { closePop(); closeAllLooks(); return; }
     if (/^[1-9]$/.test(e.key)) {
       var p = currentPassage();
       var a = p && p.querySelector('tw-link[data-key="' + e.key + '"]');
       if (a) { e.preventDefault(); closePop(); a.click(); }
     } else if (e.key === 'n' || e.key === 'N') {
       toggleNotes();
+    } else if (e.key === 'm' || e.key === 'M') {
+      musicWanted = false; toggleMusic();
     }
   });
 
+  /* =====================================================================
+     8. BACKDROP, BORDER AND MUSIC
+     ---------------------------------------------------------------------
+     The cracked brick behind the game and the gold vine around it are
+     drawn here as tiny pictures and handed to the stylesheet as --brick
+     and --vine. The music is played note by note with the browser's
+     sound chip (Web Audio): no sound files. Tunes in PHRASES, moods in INTENSITY.
+     ===================================================================== */
+  function tile(w, h, draw) {
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    var ctx = cv.getContext('2d');
+    var img = ctx.createImageData(w, h);
+    function px(x, y, rgb, a) {
+      x = ((Math.floor(x) % w) + w) % w; y = ((Math.floor(y) % h) + h) % h; /* wraps, so the tile repeats seamlessly */
+      var i = 4 * (y * w + x);
+      img.data[i] = rgb[0]; img.data[i + 1] = rgb[1]; img.data[i + 2] = rgb[2]; img.data[i + 3] = a == null ? 255 : a;
+    }
+    draw(px, Pic.prototype.rng(w * 31 + h));
+    ctx.putImageData(img, 0, 0);
+    return 'url(' + cv.toDataURL() + ')';
+  }
+  function hex(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+
+  /* cracked brick: 64 x 48, bricks 16 x 8 in staggered rows */
+  var BRICKS = ['#3b2219', '#43271c', '#352016', '#4a2b1e', '#3f1f19'].map(hex);
+  var MORTAR = hex('#1b110d'), CRACK = hex('#0f0907'), LIGHT = hex('#5a3626');
+  var brick = tile(64, 48, function (px, r) {
+    var x, y;
+    for (y = 0; y < 48; y++) for (x = 0; x < 64; x++) px(x, y, MORTAR);
+    for (var row = 0; row < 6; row++) {
+      var off = (row % 2) * 8;
+      for (var b = 0; b < 4; b++) {
+        var bx = b * 16 + off, by = row * 8, col = BRICKS[Math.floor(r() * BRICKS.length)];
+        for (y = 1; y < 8; y++) for (x = 1; x < 16; x++) {
+          var speck = r();
+          px(bx + x, by + y, speck < 0.06 ? CRACK : speck > 0.95 ? LIGHT : col);
+        }
+        for (x = 1; x < 16; x++) px(bx + x, by + 1, LIGHT); /* worn top edge */
+        if (r() < 0.45) { /* a crack wandering across the brick */
+          var cx = bx + 2 + r() * 12, cy = by + 1;
+          while (cy < by + 8) { px(cx, cy, CRACK); cx += Math.round(r() * 2 - 1); cy += r() < 0.8 ? 1 : 0; }
+        }
+        if (r() < 0.2) { var chx = bx + 1 + Math.floor(r() * 13), chy = by + 1 + Math.floor(r() * 5); px(chx, chy, MORTAR); px(chx + 1, chy, MORTAR); px(chx, chy + 1, MORTAR); }
+      }
+    }
+  });
+
+  /* gold vine border: a 48 x 48 picture cut into nine 16 x 16 pieces
+     (corners, plus edges that repeat around the frame) */
+  var VG = hex('#c9a24a'), VB = hex('#ecc86a'), VD = hex('#7a5a22'), VLEAF = hex('#8f7a2e'), VBG = hex('#24150f');
+  var vine = tile(48, 48, function (px) {
+    var x, y, i;
+    for (y = 0; y < 48; y++) for (x = 0; x < 48; x++) px(x, y, VBG);
+    function edgeH(y0) { /* a horizontal strip 16 tall starting at y0, for every column */
+      for (x = 0; x < 48; x++) {
+        px(x, y0 + 1, VG); px(x, y0 + 14, VD);
+        var wy = y0 + 7.5 + Math.round(Math.sin(x / 16 * Math.PI * 2) * 3);
+        px(x, wy, VB); px(x, wy + 1, VG);
+        if (x % 16 === 4) { px(x, wy - 1, VLEAF); px(x + 1, wy - 2, VLEAF); px(x + 2, wy - 2, VLEAF); px(x + 1, wy - 1, VG); }
+        if (x % 16 === 12) { px(x, wy + 2, VLEAF); px(x + 1, wy + 3, VLEAF); px(x + 2, wy + 3, VLEAF); px(x + 1, wy + 2, VG); }
+      }
+    }
+    function edgeV(x0) {
+      for (y = 0; y < 48; y++) {
+        px(x0 + 1, y, VG); px(x0 + 14, y, VD);
+        var wx = x0 + 7.5 + Math.round(Math.sin(y / 16 * Math.PI * 2) * 3);
+        px(wx, y, VB); px(wx + 1, y, VG);
+        if (y % 16 === 4) { px(wx - 1, y, VLEAF); px(wx - 2, y + 1, VLEAF); px(wx - 2, y + 2, VLEAF); px(wx - 1, y + 1, VG); }
+        if (y % 16 === 12) { px(wx + 2, y, VLEAF); px(wx + 3, y + 1, VLEAF); px(wx + 3, y + 2, VLEAF); px(wx + 2, y + 1, VG); }
+      }
+    }
+    edgeH(0); edgeH(32); edgeV(0); edgeV(32);
+    /* corner rosettes */
+    [[0, 0], [32, 0], [0, 32], [32, 32]].forEach(function (c) {
+      for (y = 0; y < 16; y++) for (x = 0; x < 16; x++) px(c[0] + x, c[1] + y, VBG);
+      for (i = 0; i < 16; i++) { px(c[0] + i, c[1] + 1, VG); px(c[0] + 1, c[1] + i, VG); px(c[0] + i, c[1] + 14, VD); px(c[0] + 14, c[1] + i, VD); }
+      var mx = c[0] + 7.5, my = c[1] + 7.5;
+      for (y = -5; y <= 5; y++) for (x = -5; x <= 5; x++) {
+        var d = Math.sqrt(x * x + y * y), petal = Math.abs(Math.cos(Math.atan2(y, x) * 4));
+        if (d < 1.6) px(mx + x, my + y, hex('#8b1a1a'));
+        else if (d < 2 + petal * 3.2) px(mx + x, my + y, d < 2.8 ? VB : VG);
+      }
+    });
+  });
+  document.documentElement.style.setProperty('--brick', brick);
+  document.documentElement.style.setProperty('--vine', vine);
+
+  /* --- music: a soft chiptune in the Phrygian mode on D, over a drone ---
+     Each scene has an intensity, from 0 (calm) to 3 (the fire). When the
+     player moves to a new passage the music eases a step towards that
+     passage's level over a couple of seconds, then holds steady for the
+     rest of the page. One click never moves it more than STEP_MAX, so it
+     builds up gradually over a route. Darker levels choose darker phrases,
+     bring in a low second voice, and at the fire the drone moves to a
+     grating E-flat; the tempo hardly changes. Everything passes through a
+     muffling filter and a faint echo to keep it soft. Endings settle back
+     down. Phrases are picked at random, with small variations. */
+  var D4 = 293.66;
+  function semi(n) { return D4 * Math.pow(2, n / 12); }
+  /* one entry per beat: steps above D (0 D, 1 E-flat, 3 F, 5 G, 7 A, 8 B-flat,
+     10 C, 12 high D); 'h' holds the note before it for another beat; null = rest */
+  var PHRASES = {
+    calm: [[0, 'h', 3, 5, 7, 'h', 5, 'h'], [7, 'h', 5, 3, 5, 'h', null, null], [3, 5, 7, 'h', 8, 7, 5, 'h'],
+           [10, 'h', 8, 7, 5, 'h', 3, 'h'], [0, 3, 5, 'h', 3, 1, 0, 'h'], [7, 8, 10, 'h', 8, 'h', 7, null]],
+    tense: [[0, 'h', 1, 'h', 0, 'h', null, null], [7, 8, 7, 'h', 5, 'h', 1, 'h'], [8, 'h', 7, 'h', 5, 3, 1, 'h'],
+            [0, 1, 3, 'h', 1, 'h', 0, null], [12, 'h', 10, 8, 7, 'h', 8, 'h']]
+  };
+  var INTENSITY = { pergamum: 0, glory: 0.5, emptyhouse: 0.5, nightroad: 0.5, market: 1, hearth: 1,
+                    scribe: 1.5, tribunal: 2, sardis: 2, gate: 2, speech: 2, altar: 2.5,
+                    rack: 3, defiance: 3, pyre: 3 };
+  function targetLevel() {
+    var ps = document.querySelectorAll('tw-passage'), p = ps[ps.length - 1];
+    if (!p) return 1;
+    var sc = p.querySelector('.scene[data-scene]');
+    var v = sc ? INTENSITY[sc.getAttribute('data-scene')] : null;
+    if (v == null) v = 1;
+    if (p.querySelector('.ending')) v = Math.min(v, 1); /* endings come to rest */
+    return v;
+  }
+  function amount(x) { return Math.max(0, Math.min(1, x)); }
+  var STEP_MAX = 1;      /* the most the mood can change in one click */
+  var audio = null, master = null, musicTimer = null, musicOn = false;
+  var level = 0, goal = 0, lastTarget = null, lastPassage = null;
+  var phrase = null, step = 0, lastPhrase = null;
+  function currentPassage() { var ps = document.querySelectorAll('tw-passage'); return ps[ps.length - 1] || null; }
+  function tone(freq, when, dur, type, vol) {
+    if (vol < 0.0005) return;
+    var o = audio.createOscillator(), gn = audio.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, when);
+    gn.gain.setValueAtTime(0.0001, when);
+    gn.gain.exponentialRampToValueAtTime(vol, when + 0.05);           /* soft attack */
+    gn.gain.setValueAtTime(vol, when + Math.max(0.06, dur * 0.6));
+    gn.gain.exponentialRampToValueAtTime(0.0001, when + dur);         /* gentle release */
+    o.connect(gn); gn.connect(master);
+    o.start(when); o.stop(when + dur + 0.05);
+  }
+  function nextPhrase() {
+    var pool = Math.random() < amount((level - 1.4) / 1.4) ? PHRASES.tense : PHRASES.calm, pick;
+    do { pick = pool[Math.floor(Math.random() * pool.length)]; } while (pick === lastPhrase);
+    lastPhrase = pick;
+    var ph = pick.slice();
+    if (Math.random() < 0.3) {                                        /* a breath */
+      var i = 2 + Math.floor(Math.random() * 5);
+      if (typeof ph[i] === 'number') ph[i] = null;
+    }
+    if (Math.random() < 0.2) ph = ph.map(function (n) { return typeof n === 'number' && n < 5 ? n + 12 : n; }); /* lift */
+    return ph;
+  }
+  function playBeat() {
+    /* a new passage (or its ending appearing) sets a new goal; otherwise hold */
+    var p = currentPassage(), target = targetLevel();
+    if (p !== lastPassage || target !== lastTarget) {
+      lastPassage = p; lastTarget = target;
+      goal = level + Math.max(-STEP_MAX, Math.min(STEP_MAX, target - level));
+    }
+    level += Math.max(-0.2, Math.min(0.2, goal - level));
+    var len = 0.62 - 0.03 * level;                   /* 0.62 s a beat when calm, about 0.53 s at the fire */
+    var when = audio.currentTime + 0.05;
+    if (!phrase || step >= phrase.length) { phrase = nextPhrase(); step = 0; }
+    var n = phrase[step];
+    if (typeof n === 'number') {
+      var beats = 1;
+      while (phrase[step + beats] === 'h') beats++;
+      var dur = len * beats * 0.95;
+      tone(semi(n), when, dur, 'square', 0.012 + 0.001 * level);
+      /* a low second voice, a third or a fifth below, from level 1.5 */
+      tone(semi(n - (n % 2 ? 7 : 3)) / 2, when, dur, 'triangle', 0.022 * amount(level - 1.5));
+    }
+    /* drone: low D, then its fifth, or the grating E-flat at the height of the fire */
+    if (step === 0) tone(D4 / 4, when, len * 8.2, 'triangle', 0.04);
+    if (step === 4) tone((level > 2.6 ? semi(1) : semi(7)) / 4, when, len * 4.2, 'triangle', 0.024);
+    step++;
+    musicTimer = setTimeout(playBeat, len * 1000);
+  }
+  function setMusic(on) {
+    musicOn = on;
+    if (on) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audio) {
+        /* master -> muffling filter -> speakers, with a faint echo on the side */
+        audio = new AC(); master = audio.createGain();
+        var soft = audio.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 1600; soft.Q.value = 0.4;
+        var echo = audio.createDelay(1), back = audio.createGain(), wet = audio.createGain();
+        echo.delayTime.value = 0.38; back.gain.value = 0.22; wet.gain.value = 0.2;
+        master.connect(soft); master.connect(echo); echo.connect(back); back.connect(echo); echo.connect(wet); wet.connect(soft);
+        soft.connect(audio.destination);
+      }
+      if (audio.state === 'suspended') audio.resume();
+      /* fade in rather than starting at full volume */
+      master.gain.cancelScheduledValues(audio.currentTime);
+      master.gain.setValueAtTime(0.0001, audio.currentTime);
+      master.gain.exponentialRampToValueAtTime(1, audio.currentTime + 1.5);
+      if (!musicTimer) { level = goal = targetLevel(); lastPassage = currentPassage(); lastTarget = level; phrase = null; playBeat(); }
+    } else if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
+    each(document.querySelectorAll('.music-toggle'), function (b) {
+      setText(b, 'Music: ' + (on ? 'On' : 'Off'));
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  /* Restart reloads the page, which would cut the music off mid-note: fade
+     it out first, then let the click through */
+  var restarting = false;
+  window.addEventListener('click', function (e) {
+    if (restarting || !musicOn || !audio) return;
+    var lk = e.target.closest && e.target.closest('tw-link');
+    if (!lk || lk.textContent.trim() !== 'Restart') return;
+    e.preventDefault(); e.stopPropagation();
+    restarting = true;
+    clearTimeout(musicTimer); musicTimer = null;
+    master.gain.cancelScheduledValues(audio.currentTime);
+    master.gain.setValueAtTime(master.gain.value, audio.currentTime);
+    master.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.9);
+    setTimeout(function () { lk.click(); }, 950);
+  }, true);
+  function toggleMusic() { setMusic(!musicOn); save('music', musicOn); }
+  /* browsers only allow sound after the player has clicked something, so a
+     saved "on" waits for the first click or key press */
+  var musicWanted = load('music', false);
+  function wake(e) {
+    var tg = e.target;
+    if ((tg.closest && tg.closest('.music-toggle')) || e.key === 'm' || e.key === 'M') return; /* that click sets the music itself */
+    document.removeEventListener('pointerdown', wake, true);
+    document.removeEventListener('keydown', wake, true);
+    if (musicWanted && !musicOn) setMusic(true);
+  }
+  document.addEventListener('pointerdown', wake, true);
+  document.addEventListener('keydown', wake, true);
+  function labelMusic() {
+    each(document.querySelectorAll('.music-toggle'), function (b) { setText(b, 'Music: ' + (musicOn ? 'On' : 'Off')); });
+  }
+
   applyNotes();
-})();</script><tw-passagedata pid="1" name="The Martyrdom of Papylus, Carpus and Agathonice" tags="" position="950,250" size="100,100">(align:&quot;==&gt;&lt;==&quot;)[&#39;&#39;The Martyrdom of Papylus, Carpus, and Agathonice&#39;&#39;]
-&lt;div class=&quot;scene&quot; data-scene=&quot;pergamum&quot; data-caption=&quot;Pergamum, in the province of Asia&quot; data-mono=&quot;acropolis&quot;&gt;&lt;/div&gt;
-Please pick the tradition of the account:
-[[Original Greek and Latin]] or [[Latin Recension (WIP)]]
+})();</script><tw-passagedata pid="1" name="The Martyrdom of Papylus, Carpus and Agathonice" tags="" position="1000,50" size="100,100">(set: $name to &quot;&quot;, $role to &quot;&quot;, $account to &quot;&quot;)(align:&quot;==&gt;&lt;==&quot;)[&#39;&#39;The Martyrdom of Papylus, Carpus, and Agathonice&#39;&#39;]
+&lt;div class=&quot;scene&quot; data-scene=&quot;pergamum&quot; data-caption=&quot;Pergamum, in the province of Asia&quot; data-mono=&quot;acropolis&quot;&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;20,41,120,39&quot; data-name=&quot;The city of Pergamum&quot; data-src=&quot;revelation&quot; data-loc=&quot;2:13&quot;&gt;The Book of Revelation writes to the church in this city: &quot;I know where you live, where Satan&#39;s throne is... Antipas, my faithful witness, who was killed among you.&quot; Carpus, Papylus, and Agathonice were not the first Christians to die here.&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;53,13,40,27&quot; data-name=&quot;The temple on the summit&quot;&gt;The acropolis of Pergamum was crowned with temples. The greatest in this age honoured the emperor Trajan as a god. The city was proud to have built Asia&#39;s first temple to a living emperor, to Augustus and Rome, in 29 BC.&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;107,45,22,12&quot; data-name=&quot;The setting sun&quot; data-src=&quot;owen&quot; data-loc=&quot;p. 42&quot;&gt;When did the sun set on these martyrs? Eusebius places them under Marcus Aurelius, and Harnack dated them to 161 to 169. The Latin account and the Menologion set them under Decius, whose persecution lasted from 250 to 251. Scholars still disagree.&lt;/span&gt;
+&lt;/div&gt;
+Three Christians died by fire in the Roman province of Asia. Their story survives in three different accounts, and in this game you will walk through all of them.
 
-&lt;div class=&quot;endings-list&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="2" name="Original Greek and Latin" tags="" position="700,400" size="100,100">During the reign of Marcus Aurelius,&lt;span class=&quot;fn&quot; data-src=&quot;eusebius&quot; data-loc=&quot;4.15.48&quot;&gt;Eusebius names Carpus, Papylus, and Agathonice among the martyrs of Pergamum in his account of this period.&lt;/span&gt; the christians [[Papylus]], [[Carpus]], and [[Agathonice]] were Martyred.&lt;span class=&quot;tradition&quot; data-tradition=&quot;original&quot;&gt;&lt;/span&gt;
+[[Begin-&gt;Before you begin]]
 
-(align:&quot;===&gt;&lt;===&quot;)[Please choose a Saint to follow in the footsteps of.
-]
-&lt;div class=&quot;icon-frame&quot;&gt;&lt;img class=&quot;icon-img&quot; src=&quot;https://images.oca.org/icons/lg/october/1013carpuspapylusagathoodrus.jpg&quot; alt=&quot;Icon of the martyrs Carpus, Papylus, Agathodorus, and Agathonice&quot;&gt;&lt;div class=&quot;icon-credit&quot;&gt;Icon courtesy of the Orthodox Church in America&lt;span class=&quot;fn&quot; data-src=&quot;oca&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="3" name="Papylus" tags="" position="500,600" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;tribunal&quot; data-caption=&quot;Before the proconsul&#39;s tribunal&quot; data-mono=&quot;choice&quot; data-mono-caption=&quot;Will you sacrifice?&quot;&gt;&lt;/div&gt;
-Having been brought before the proconsul, you watch as your fellow Christian, Carpus, stands strong before his quesitoning, and is brought up to be scraped and tortured after refusing to sacrifice. You have no choice but to watch as he is tortured until his voice goes hoarse before you.
+&lt;div class=&quot;endings-list&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="2" name="Before you begin" tags="draft" position="1000,175" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;tribunal&quot; data-caption=&quot;Try it: click the people in the picture&quot; data-mono=&quot;choice&quot;&gt;(display: &quot;Looks: tribunal (tutorial)&quot;)&lt;/div&gt;
+&#39;&#39;Who were they?&#39;&#39;
+Carpus, Papylus, and Agathonice were Christians of the Roman province of Asia, in what is now western Turkey. Refusing to sacrifice to the gods of Rome, they were burned alive. Eusebius, writing about a century and a half later, names them among the martyrs of Pergamum.&lt;span class=&quot;fn&quot; data-src=&quot;eusebius&quot; data-loc=&quot;4.15.48&quot;&gt;&lt;/span&gt;
 
-The Proconsul turns to you now, and after a series of questions, he asks, &quot;Will you sacrifice?&quot;
+&#39;&#39;One story, three accounts&#39;&#39;
+Their story survives in more than one version, and the versions do not agree.
+* &#39;&#39;The Greek account&#39;&#39; is probably the oldest. Carpus and Papylus are tried at Pergamum, and Agathonice is a mother in the crowd who throws herself onto the fire.&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, pp. 23-29&quot;&gt;&lt;/span&gt;
+* &#39;&#39;The Latin account&#39;&#39; sets the trial under the emperor Decius, before a proconsul named Optimus. Here Agathonice is arrested and tried alongside the men, and Papylus is called Pamfilus.&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, pp. 29-37&quot;&gt;&lt;/span&gt;
+* &#39;&#39;The Menologion of Basil II&#39;&#39;, a Byzantine book of saints&#39; lives, makes Karpos the bishop of Thyatira and Papylos his deacon. They are dragged behind horses to Sardis, Agathonike is Papylos&#39;s sister, and a slave named Agathodorus dies with them.&lt;span class=&quot;fn&quot; data-src=&quot;menologion&quot;&gt;&lt;/span&gt;
+Even the date is disputed: Harnack placed the martyrdom under Marcus Aurelius, in 161 to 169, while others place it under Decius, in 250 to 251.&lt;span class=&quot;fn&quot; data-src=&quot;owen&quot; data-loc=&quot;p. 42&quot;&gt;&lt;/span&gt;
 
-Choose: [[Sacrifice]] or [[Refuse]]</tw-passagedata><tw-passagedata pid="4" name="Sacrifice" tags="" position="425,800" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;altar&quot; data-caption=&quot;Incense before the image of the emperor&quot; data-mono=&quot;offering&quot;&gt;&lt;/div&gt;
+&#39;&#39;Who are you?&#39;&#39;
+First you choose a martyr to follow. Then you will be asked who you are, and your answer decides which account you are living through. A bar at the top of the page will always remind you who you are and which account you are in. Some choices follow the sources; others ask &quot;what if?&quot;, and each ending tells you which kind it is.
+
+&#39;&#39;How to play&#39;&#39;
+* Click a choice, or press its number key.
+* Click things in the pictures to learn about them, and to hear what your character thinks of them. Try it on the picture above.
+* Small numbers in brackets are footnotes, with the source of each quotation. The Notes button at the bottom, or the N key, turns them on and off.
+* Each account keeps its own list of endings on the title screen. Some paths only open once you have found certain endings.
+* The Music button, or the M key, plays music that grows darker as the story does.
+
+[[Choose a martyr]]</tw-passagedata><tw-passagedata pid="3" name="Choose a martyr" tags="draft" position="1000,300" size="100,100">(set: $name to &quot;&quot;, $role to &quot;&quot;, $account to &quot;&quot;, $C to &quot;Carpus&quot;, $P to &quot;Papylus&quot;, $A to &quot;Agathonice&quot;)Whose footsteps will you follow?
+
+[[Carpus-&gt;Who are you, Carpus?]], the first to be questioned
+[[Papylus-&gt;Who are you, Papylus?]], who must watch him suffer
+[[Agathonice-&gt;Who are you, Agathonice?]], the woman who joined them in the fire
+&lt;span class=&quot;unlock&quot; data-needs=&quot;menologion&quot;&gt;[[Agathodorus-&gt;Who are you, Agathodorus?]], the slave who followed his master&lt;/span&gt;&lt;span class=&quot;locked locked-hint&quot; data-needs=&quot;menologion&quot;&gt;A fourth figure waits in the shadows. Find an ending in the Menologion to meet him.&lt;/span&gt;
+
+&lt;div class=&quot;icon-frame&quot;&gt;&lt;img class=&quot;icon-img&quot; src=&quot;https://images.oca.org/icons/lg/october/1013carpuspapylusagathoodrus.jpg&quot; alt=&quot;Icon of the martyrs Carpus, Papylus, Agathodorus, and Agathonice&quot;&gt;&lt;div class=&quot;icon-credit&quot;&gt;Icon courtesy of the Orthodox Church in America&lt;span class=&quot;fn&quot; data-src=&quot;oca&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="4" name="Who (snippet)" tags="snippet" position="1400,300" size="100,100">(if: $account is &quot;latin&quot;)[(set: $C to &quot;Carpus&quot;, $P to &quot;Pamfilus&quot;, $A to &quot;Agathonice&quot;)](else-if: $account is &quot;menologion&quot;)[(set: $C to &quot;Karpos&quot;, $P to &quot;Papylos&quot;, $A to &quot;Agathonike&quot;)](else:)[(set: $C to &quot;Carpus&quot;, $P to &quot;Papylus&quot;, $A to &quot;Agathonice&quot;)]&lt;div class=&quot;whobar&quot;&gt;&lt;span class=&quot;who-self&quot;&gt;You are &lt;span class=&quot;who-name&quot;&gt;$name&lt;/span&gt;(if: $role is not &quot;&quot;)[, $role]&lt;/span&gt;&lt;span class=&quot;who-acct&quot;&gt;(if: $account is &quot;greek&quot;)[Greek account](else-if: $account is &quot;latin&quot;)[Latin account](else:)[Menologion]&lt;/span&gt;&lt;/div&gt;(if: $account is &quot;greek&quot;)[&lt;span class=&quot;tradition&quot; data-tradition=&quot;greek&quot;&gt;&lt;/span&gt;](else-if: $account is &quot;latin&quot;)[&lt;span class=&quot;tradition&quot; data-tradition=&quot;latin&quot;&gt;&lt;/span&gt;](else:)[&lt;span class=&quot;tradition&quot; data-tradition=&quot;menologion&quot;&gt;&lt;/span&gt;]</tw-passagedata><tw-passagedata pid="5" name="Who are you, Carpus?" tags="draft" position="600,450" size="100,100">(set: $name to &quot;Carpus&quot;, $role to &quot;&quot;, $account to &quot;&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;tribunal&quot; data-caption=&quot;Before the proconsul&#39;s tribunal&quot; data-mono=&quot;procession&quot; data-who=&quot;Carpus&quot;&gt;(display: &quot;Looks: tribunal (Carpus)&quot;)&lt;/div&gt;
+You and Papylus are brought before the proconsul. You were raised on the stories of the martyrs who came before you, and you know what he will ask.
+
+The proconsul takes his seat on the tribunal and says, &quot;What is your name?&quot;
+
+How you answer will decide which account of your death you are living in.
+
+(link: &quot;Christianus sum: I am a Christian.&quot;)[(goto: &quot;Christianus sum, Carpus&quot;)]
+(link: &quot;Carpus.&quot;)[(set: $account to &quot;greek&quot;)(goto: &quot;Carpus questioned&quot;)] &lt;span class=&quot;acct&quot;&gt;Greek account&lt;/span&gt;
+(link: &quot;Carpus, Bishop of Gordos.&quot;)[(set: $account to &quot;latin&quot;, $role to &quot;Bishop of Gordos&quot;)(goto: &quot;Carpus questioned&quot;)] &lt;span class=&quot;acct&quot;&gt;Latin account&lt;/span&gt;
+(link: &quot;Karpos, Bishop of Thyatira.&quot;)[(set: $account to &quot;menologion&quot;, $name to &quot;Karpos&quot;, $role to &quot;Bishop of Thyatira&quot;)(goto: &quot;Carpus questioned&quot;)] &lt;span class=&quot;acct&quot;&gt;Menologion&lt;/span&gt;</tw-passagedata><tw-passagedata pid="6" name="Christianus sum, Carpus" tags="draft" position="450,450" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;scribe&quot; data-caption=&quot;The clerk writes down every word&quot; data-mono=&quot;choice&quot;&gt;(display: &quot;Looks: scribe&quot;)&lt;/div&gt;
+&quot;My first and most distinctive name is that of Christian,&quot; you say.&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 23&quot;&gt;&lt;/span&gt;
+
+The clerk at the low desk does not even look up. His stylus scratches the answer into the wax, letter by letter, just as he has scratched it a hundred times before. Every Christian who stands in this hall seems to give the same reply.
+
+The proconsul sighs and rubs the bridge of his nose. &quot;Yes, yes. We have written that down. And your name in the world?&quot;
+
+[[Answer him-&gt;Who are you, Carpus?]]</tw-passagedata><tw-passagedata pid="7" name="Carpus questioned" tags="draft" position="600,575" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;tribunal&quot; data-caption=&quot;The questioning&quot; data-mono=&quot;procession&quot;&gt;(display: &quot;Looks: tribunal (questioning)&quot;)&lt;/div&gt;
+(if: $account is &quot;greek&quot;)[&quot;You surely are aware of the emperors&#39; decrees,&quot; says the proconsul, &quot;regarding the obligation of venerating the gods who govern all things. And so I suggest that you come forward and offer sacrifice.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 23&quot;&gt;&lt;/span&gt;
+
+Behind you, Papylus waits his turn. You can feel him watching.](else-if: $account is &quot;latin&quot;)[In the days of the emperor Decius, you, the deacon Pamfilus, and the devout woman Agathonice were arrested and brought before the proconsul Optimus.&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 1, p. 29, n. 11&quot;&gt;It is uncertain whether there ever was a proconsul of Asia named Optimus.&lt;/span&gt; He does not ask your names. He does not need to.
+
+&quot;Offer sacrifice to the gods in accordance with the emperor&#39;s command.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 2, p. 29&quot;&gt;&lt;/span&gt;](else:)[The governor of Asia has had you arrested in Thyatira, because you are its bishop, and Papylos, your deacon, with you. Your own people stand at the edge of the crowd, the ones you baptised and buried and married, and they cannot look away.&lt;span class=&quot;fn&quot; data-src=&quot;menologion&quot;&gt;&lt;/span&gt;
+
+The governor wants this over quickly. Before everyone present, he demands that the two of you sacrifice to the idols.]
+
+How will you answer him?
+
+(if: $account is &quot;greek&quot;)[ [[Teach him about the true God-&gt;Give a Speech]] ](else-if: $account is &quot;latin&quot;)[ [[Perish the gods!-&gt;Perish the gods]] ](else:)[ [[Confess the name of Christ-&gt;Confess the name]] ]
+[[Curse the Romans]] &lt;span class=&quot;acct&quot;&gt;What if?&lt;/span&gt;</tw-passagedata><tw-passagedata pid="8" name="Give a Speech" tags="draft" position="500,700" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;speech&quot; data-caption=&quot;The true worshippers&quot; data-mono=&quot;defiant&quot;&gt;(display: &quot;Looks: speech&quot;)&lt;/div&gt;
+&quot;I am a Christian,&quot; you say, &quot;and I venerate Christ the Son of God, who has come in these latter times for our redemption, and has delivered us from the deceits of the Devil. I will not sacrifice to such idols as these.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 23&quot;&gt;&lt;/span&gt;
+
+Then you teach him, as you would teach a catechumen. The true worshippers, who worship God in spirit and in truth, take on the image of God&#39;s glory and become immortal with him. Those who worship these gods take on the image of the demons&#39; folly, and perish along with them.
+
+The proconsul&#39;s face darkens. &quot;Sacrifice to the gods and do not play the fool.&quot;
+
+With a gentle smile, you answer: &quot;May the gods be destroyed who have not made heaven and earth.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 23, n. 3&quot;&gt;Carpus is quoting the prophet Jeremiah, 10:11.&lt;/span&gt;
+
+&quot;You must offer sacrifice. These are the emperor&#39;s orders.&quot;
+&quot;The living do not offer sacrifice to the dead.&quot;
+&quot;Do you think that the gods are dead?&quot;
+&quot;Would you learn the truth? These gods never lived born of men so that they could die. Take away the honour that you pretend to offer them, and you will discover that they are nothing: made of earth&#39;s substance, they are destroyed by time.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 25&quot;&gt;&lt;/span&gt;
+
+&quot;By allowing you to babble on so much, I have led you to blaspheme the gods and the august emperors. Will you sacrifice, or what have you to say?&quot;
+&quot;It is impossible for me to sacrifice. I have never sacrificed to idols before.&quot;
+
+He orders you hung up and scraped. Each time the iron bites you cry out, &quot;I am a Christian!&quot;, until you are so exhausted that you can no longer speak at all.&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 25&quot;&gt;&lt;/span&gt;
+
+[[Go to the fire-&gt;Carpus at the stake]]</tw-passagedata><tw-passagedata pid="9" name="Perish the gods" tags="draft" position="625,700" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;rack&quot; data-caption=&quot;Hung up and scraped with claws&quot; data-mono=&quot;defiant&quot;&gt;(display: &quot;Looks: rack&quot;)&lt;/div&gt;
+&quot;Perish the gods who have not made heaven and earth!&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 2, p. 29&quot;&gt;&lt;/span&gt;
+
+&quot;Sacrifice,&quot; says the proconsul. &quot;This is the emperor&#39;s order.&quot;
+&quot;The living do not sacrifice to the dead.&quot;
+&quot;Do the gods seem dead to you?&quot;
+&quot;Yes, and learn why this is so. They look like men, but they are unfeeling. Deprive them of your veneration, and, since they are unfeeling, they will be defiled by dogs and crows.&quot;
+&quot;You must sacrifice.&quot;
+&quot;What you ask is impossible. I have never before sacrificed to images that have no feeling or understanding.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 31&quot;&gt;&lt;/span&gt;
+
+Then, almost gently: &quot;Have pity on yourself.&quot;
+&quot;I do have pity on myself,&quot; you answer, &quot;choosing as I do the better part.&quot;
+
+He has you hung up by the wrists from the beam. In your torment you say, &quot;I am a Christian, and because of my faith and the name of my Lord Jesus Christ I cannot become one of you.&quot; Then he orders you scraped with claws, and they scrape you beyond all measure, until you are in agony and cannot utter a sound.&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 31&quot;&gt;&lt;/span&gt;
+
+At last he has you taken away, and calls for the deacon Pamfilus.
+
+[[Go to the fire-&gt;Carpus at the stake]]</tw-passagedata><tw-passagedata pid="10" name="Confess the name" tags="draft" position="750,700" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;gate&quot; data-caption=&quot;Bound to the governor&#39;s horses&quot; data-mono=&quot;procession&quot;&gt;(display: &quot;Looks: gate&quot;)&lt;/div&gt;
+You do not argue with him. You have nothing to argue. Before everyone present, before your own flock at the edge of the crowd, you confess the name of Christ the Lord.&lt;span class=&quot;fn&quot; data-src=&quot;menologion&quot;&gt;&lt;/span&gt;
+
+The governor presses you to sacrifice to the idols. Papylos refuses beside you, and so do you.
+
+There is no long trial, no clever speeches written down by a clerk. The governor is on his way to Sardis, and he has no intention of wasting a morning in Thyatira over two stubborn Christians. &quot;Bring them,&quot; he says, and mounts his horse.
+
+A soldier knots a rope around your wrists and ties the other end to the saddle. He does the same to Papylos. Someone in the crowd starts to weep, and someone else tells them to be quiet. The horse shifts its weight, and the rope pulls tight.
+
+You look back once at the gate of your city. Then the horse begins to walk.
+
+[[The road to Sardis]]</tw-passagedata><tw-passagedata pid="11" name="Curse the Romans" tags="draft" position="875,700" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;defiance&quot; data-caption=&quot;Cursing his captors&quot; data-mono=&quot;defiant&quot;&gt;(display: &quot;Looks: defiance&quot;)&lt;/div&gt;
+&quot;My name matters not! Send me to my death already, so that I might not see you, our oppressors, any longer.&quot;
+
+You stubbornly refuse to play their game, not explaining your religion, nor your views. You fight them at every step, and remain steadfast through torture not through strength drawn from faith, but your own will power.
+
+The pagans in the crowd admire your grit, even if you blaspheme their gods, but the Christians there are not inspired. You don&#39;t go to your death like a martyr, but a common criminal. $P goes quietly afterward, like a whisper after your flash.
+
+(if: $account is &quot;greek&quot;)[A mother in the crowd, Agathonice, turns away to go care for her son at home. She never gets her own chance to be a martyr.](else-if: $account is &quot;latin&quot;)[Agathonice, who was arrested with you, is brought out next. She looks at what is left of you, and then at the proconsul, and you will never know what she decides.](else:)[Somewhere at the back of the crowd, your slave Agathodorus watches you curse the governor. He had followed you all this way. He turns and walks home alone.]
+
+(if: $account is &quot;greek&quot;)[&lt;div class=&quot;ending&quot; data-n=&quot;3&quot; data-title=&quot;The Common Thug&quot; data-tradition=&quot;greek&quot;&gt;&lt;/div&gt;](else-if: $account is &quot;latin&quot;)[&lt;div class=&quot;ending&quot; data-n=&quot;3&quot; data-title=&quot;The Common Thug&quot; data-tradition=&quot;latin&quot;&gt;&lt;/div&gt;](else:)[&lt;div class=&quot;ending&quot; data-n=&quot;3&quot; data-title=&quot;The Common Thug&quot; data-tradition=&quot;menologion&quot;&gt;&lt;/div&gt;]</tw-passagedata><tw-passagedata pid="12" name="Carpus at the stake" tags="draft" position="550,825" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;pyre&quot; data-caption=&quot;The amphitheatre of Pergamum&quot; data-mono=&quot;stake&quot;&gt;(display: &quot;Looks: pyre (Carpus)&quot;)&lt;/div&gt;
+(if: $account is &quot;greek&quot;)[Seeing your extraordinary patience, the proconsul orders you both burned alive, and you and Papylus hasten down to the amphitheatre, that you might all the more quickly depart from the world. Papylus is nailed to a stake first and lifted up; when the fire comes near, he prays in peace and gives up his soul.&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 27&quot;&gt;&lt;/span&gt;
+
+Then they nail you to yours, and you smile. The bystanders are amazed. &quot;What are you laughing at?&quot;
+&quot;I saw the glory of the Lord and I was happy. Besides, I am now rid of you, and have no share in your sins.&quot;
+
+A soldier piles up the wood and lights it. You say to him as you hang there, &quot;We too were born of the same mother, Eve, and we have the same flesh. Let us endure all things looking forward to the judgement seat of truth.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 27, n. 8&quot;&gt;Eve: see Genesis 3:20.&lt;/span&gt;
+
+As the fire comes close, you pray aloud: &quot;Blessed are you, Lord Jesus Christ, Son of God, because you thought me, a sinner, worthy of having this share in you!&quot; And with these words you give up your spirit.
+
+In the crowd, a woman named Agathonice sees the glory of the Lord, just as you said you had seen it.
+
+&lt;div class=&quot;ending&quot; data-n=&quot;4&quot; data-title=&quot;The Glory of the Lord&quot; data-true=&quot;yes&quot; data-tradition=&quot;greek&quot;&gt;&lt;/div&gt;](else:)[Seeing the endurance of the two of you, the proconsul sentences you and Pamfilus to be burned alive. Rain is threatening, so you are hurried to the amphitheatre. Pamfilus goes first. Nailed to his stake, he smiles, tells the crowd that he has seen the glory of his God, and as the fire is piled high he prays, &quot;Lord Jesus Christ, receive my spirit.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 4, pp. 33-35&quot;&gt;&lt;/span&gt;
+
+You watch it all from where they are holding you. You are next, and you know it, and you find that you are not afraid.
+
+Then they hang you upon a stake. When the fire is set beneath you, you cry out with a loud voice: &quot;Lord Jesus Christ, you know that we suffer this for your name&#39;s sake.&quot; And with these words you give up your spirit.&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 5, p. 35&quot;&gt;&lt;/span&gt;
+
+&lt;div class=&quot;ending&quot; data-n=&quot;4&quot; data-title=&quot;For Your Name&#39;s Sake&quot; data-true=&quot;yes&quot; data-tradition=&quot;latin&quot;&gt;&lt;/div&gt;]</tw-passagedata><tw-passagedata pid="13" name="Who are you, Papylus?" tags="draft" position="150,450" size="100,100">(set: $name to &quot;Papylus&quot;, $role to &quot;&quot;, $account to &quot;&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;tribunal&quot; data-caption=&quot;Before the proconsul&#39;s tribunal&quot; data-mono=&quot;choice&quot; data-mono-caption=&quot;Will you sacrifice?&quot; data-who=&quot;Papylus&quot;&gt;(display: &quot;Looks: tribunal (Papylus)&quot;)&lt;/div&gt;
+Brought before the proconsul, you watch as your fellow Christian, Carpus, stands strong through his questioning, and is hung up to be scraped after refusing to sacrifice. You have no choice but to watch as he is tortured, until his voice gives out.
+
+Then the proconsul leaves Carpus and turns to you. &quot;And you. Who are you?&quot;
+
+How you answer will decide which account of your death you are living in.
+
+(link: &quot;Christianus sum: I am a Christian.&quot;)[(goto: &quot;Christianus sum, Papylus&quot;)]
+(link: &quot;A citizen, of Thyatira.&quot;)[(set: $account to &quot;greek&quot;, $role to &quot;citizen of Thyatira&quot;)(goto: &quot;Papylus questioned&quot;)] &lt;span class=&quot;acct&quot;&gt;Greek account&lt;/span&gt;
+(link: &quot;Pamfilus, a deacon.&quot;)[(set: $account to &quot;latin&quot;, $name to &quot;Pamfilus&quot;, $role to &quot;deacon&quot;)(goto: &quot;Papylus questioned&quot;)] &lt;span class=&quot;acct&quot;&gt;Latin account&lt;/span&gt;
+(link: &quot;Papylos, deacon of Thyatira.&quot;)[(set: $account to &quot;menologion&quot;, $name to &quot;Papylos&quot;, $role to &quot;deacon of Thyatira&quot;)(goto: &quot;Papylus questioned&quot;)] &lt;span class=&quot;acct&quot;&gt;Menologion&lt;/span&gt;</tw-passagedata><tw-passagedata pid="14" name="Christianus sum, Papylus" tags="draft" position="25,450" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;scribe&quot; data-caption=&quot;The clerk writes down every word&quot; data-mono=&quot;choice&quot;&gt;(display: &quot;Looks: scribe&quot;)&lt;/div&gt;
+&quot;I am a Christian,&quot; you say, &quot;and you cannot hear any more from me than this; for there is nothing greater or nobler that I can say.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 27&quot;&gt;&lt;/span&gt;
+
+The clerk glances up at the proconsul, stylus raised. Is that the whole of the answer? Should he write it down?
+
+The proconsul waves a tired hand. &quot;You will have your chance to say that, I promise you. Carpus said it too, until he could not say anything at all.&quot; He nods towards the beam where Carpus still hangs. &quot;First, tell me who you are.&quot;
+
+[[Answer him-&gt;Who are you, Papylus?]]</tw-passagedata><tw-passagedata pid="15" name="Papylus questioned" tags="draft" position="150,575" size="100,100">(display: &quot;Who (snippet)&quot;)(if: $account is &quot;latin&quot;)[&lt;div class=&quot;scene&quot; data-scene=&quot;rack&quot; data-caption=&quot;Hung up before the questions begin&quot; data-mono=&quot;choice&quot;&gt;(display: &quot;Looks: rack&quot;)&lt;/div&gt;
+The proconsul has you hung up before he asks you anything.&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 3, p. 31&quot;&gt;&lt;/span&gt;
+
+&quot;Are you a magistrate?&quot;
+&quot;No, I am not.&quot;
+&quot;What are you then? Tell me.&quot;
+&quot;I am a citizen.&quot;
+&quot;Are you wealthy?&quot;
+&quot;Yes, very.&quot;
+&quot;Do you have children?&quot;
+&quot;Many, indeed.&quot;
+
+Someone in the crowd shouts out, &quot;He means he has children in virtue of the faith of the Christians!&quot; And you admit it: you have spiritual children in every province and every city.](else:)[&lt;div class=&quot;scene&quot; data-scene=&quot;tribunal&quot; data-caption=&quot;The questioning&quot; data-mono=&quot;choice&quot;&gt;(display: &quot;Looks: tribunal (questioning)&quot;)&lt;/div&gt;
+(if: $account is &quot;greek&quot;)[&quot;Are you a senator?&quot;
+&quot;I am a citizen.&quot;
+&quot;Of what city?&quot;
+&quot;Of Thyatira.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, pp. 25-27, n. 6&quot;&gt;Thyatira was one of the Seven Churches of the Book of Revelation, and the home of Lydia, Paul&#39;s first convert at Philippi.&lt;/span&gt;
+&quot;Do you have any children?&quot;
+&quot;Yes, many, by God&#39;s grace.&quot;
+
+Someone in the crowd shouts, &quot;He means he has children in virtue of the faith the Christians repose in him!&quot;
+
+&quot;Why do you lie, saying that you have children?&quot;
+&quot;Would you like to understand that I do not lie, but that I am telling the truth? I have children in the Lord in every province and city.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 27&quot;&gt;&lt;/span&gt;](else:)[The governor of Asia has had you arrested in Thyatira with your bishop, Karpos. Before everyone present, the two of you confess the name of Christ the Lord.&lt;span class=&quot;fn&quot; data-src=&quot;menologion&quot;&gt;&lt;/span&gt;
+
+The people of your church stand at the edge of the crowd: the widows you carried bread to, the families whose names you know. You have served them all your life, as a deacon serves. Now they watch you and wait, to see what a deacon does when the governor tells him to sacrifice.] ]
+
+&quot;Will you sacrifice?&quot; says the proconsul, &quot;or what have you to say?&quot;
+
+[[Sacrifice]] &lt;span class=&quot;acct&quot;&gt;What if?&lt;/span&gt;
+[[Refuse]]</tw-passagedata><tw-passagedata pid="16" name="Sacrifice" tags="draft" position="75,700" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;altar&quot; data-caption=&quot;Incense before the image of the emperor&quot; data-mono=&quot;offering&quot;&gt;(display: &quot;Looks: altar&quot;)&lt;/div&gt;
 Intimidated by the torture of your fellow Christian, you relent and sacrifice to the Emperor.
 
 You survive, but are now apostate and an outsider to the church in which you were born. The community which you once called your children refuses to associate with you. Their trust in themselves and their community has been damaged. For if their teacher can not even stand strong beside his brothers, how could they?
 
-&lt;div class=&quot;ending&quot; data-n=&quot;1&quot; data-title=&quot;The Apostate&quot; data-tradition=&quot;original&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="5" name="Refuse" tags="" position="575,800" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;pyre&quot; data-caption=&quot;The pyres of Pergamum&quot; data-mono=&quot;stake&quot; data-mono-caption=&quot;Nailed to the stake&quot;&gt;&lt;/div&gt;
-Refusing to sacrifice, you too are tortured and scraped before walking proud to your building pyre.
+(if: $account is &quot;greek&quot;)[&lt;div class=&quot;ending&quot; data-n=&quot;1&quot; data-title=&quot;The Apostate&quot; data-tradition=&quot;greek&quot;&gt;&lt;/div&gt;](else-if: $account is &quot;latin&quot;)[&lt;div class=&quot;ending&quot; data-n=&quot;1&quot; data-title=&quot;The Apostate&quot; data-tradition=&quot;latin&quot;&gt;&lt;/div&gt;](else:)[&lt;div class=&quot;ending&quot; data-n=&quot;1&quot; data-title=&quot;The Apostate&quot; data-tradition=&quot;menologion&quot;&gt;&lt;/div&gt;]</tw-passagedata><tw-passagedata pid="17" name="Refuse" tags="draft" position="225,700" size="100,100">(display: &quot;Who (snippet)&quot;)(if: $account is &quot;greek&quot;)[&lt;div class=&quot;scene&quot; data-scene=&quot;pyre&quot; data-caption=&quot;The pyres of Pergamum&quot; data-mono=&quot;stake&quot; data-mono-caption=&quot;Nailed to the stake&quot;&gt;(display: &quot;Looks: pyre (Papylus)&quot;)&lt;/div&gt;
+&quot;I have served God from my youth, and I have never offered sacrifice to idols. I am a Christian, and you cannot hear any more from me than this; for there is nothing greater or nobler that I can say.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 27&quot;&gt;&lt;/span&gt;
 
-Nailed and raised up within the flames, you are the first to die, giving up your soul to God in peace.
+You too are hung up and scraped. Three pairs of torturers take their turn, but you do not utter a sound; like a noble athlete you receive the angry onslaught of the adversary.
 
-Unbeknowst to you, Carpus shares a few last words with the crowd before being put to the flame himself. Moments later, a woman breaks from the crowd and  jumps into the building flames, now standing by your side as you walk along the path towards Heaven&#39;s gates.
+Seeing your extraordinary patience, the proconsul orders you both burned alive, and you and Carpus hasten down to the amphitheatre. You are the first to be nailed to the stake and lifted up. When the fire is brought near, you pray in peace and give up your soul.
 
-&lt;div class=&quot;ending&quot; data-n=&quot;2&quot; data-title=&quot;The Fellow Martyr&quot; data-true=&quot;yes&quot; data-tradition=&quot;original&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="6" name="Carpus" tags="" position="700,600" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;tribunal&quot; data-caption=&quot;Before the proconsul&#39;s tribunal&quot; data-mono=&quot;procession&quot; data-mono-caption=&quot;Led in chains to the proconsul&quot;&gt;&lt;/div&gt;
-As you and Papylus are brought forth to the Proconsul, you come to realization that you will be interrogated first. You have a sense of what they will ask, having been raised on the passions of martyrs prior.
+Unbeknownst to you, Carpus shares a few last words with the crowd before being put to the flame himself. Moments later, a woman breaks from the crowd and leaps into the flames, now standing by your side as you walk along the path towards Heaven&#39;s gates.
 
-The words of prior martyrs when facing their deaths run through your mind, and you must decide if you will follow in their footsteps. What is your own response?
+&lt;div class=&quot;ending&quot; data-n=&quot;2&quot; data-title=&quot;The Fellow Martyr&quot; data-true=&quot;yes&quot; data-tradition=&quot;greek&quot;&gt;&lt;/div&gt;](else-if: $account is &quot;latin&quot;)[&lt;div class=&quot;scene&quot; data-scene=&quot;pyre&quot; data-caption=&quot;Rain threatens over the amphitheatre&quot; data-mono=&quot;stake&quot;&gt;(display: &quot;Looks: pyre (Papylus)&quot;)&lt;/div&gt;
+&quot;I have served God from my youth, and I have never offered sacrifice to empty idols; rather I immolate myself to the living and true God, who has power over all flesh. But you will hear nothing further from me.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 31&quot;&gt;&lt;/span&gt;
 
-[[Curse the Romans]] or [[Give a Speech (WIP)]]</tw-passagedata><tw-passagedata pid="7" name="Curse the Romans" tags="" position="650,700" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;defiance&quot; data-caption=&quot;Carpus curses his captors&quot; data-mono=&quot;defiant&quot;&gt;&lt;/div&gt;
-The Proconsul asks, &quot;What is your name?&quot;
+Three pairs of torturers scrape you, and you make no cry of pain. Even the proconsul is moved. &quot;What say you? Have regard for yourself. Even now I regret that you have been sorely tormented.&quot;
+&quot;These torments are nothing. I feel no pain, because I have someone to comfort me: one whom you do not see suffers within me.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 33&quot;&gt;&lt;/span&gt;
 
-&quot;My name matters not! Send me to my death already, so that I might not see you, our opressors, any longer.&quot;
+Sentenced to the fire with Carpus, you come down the steps and look up to heaven: &quot;I thank you, Lord Jesus, because, when I was a vessel for menial use, you formed me according to your will to become a vessel of beauty.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 4, p. 33, n. 19&quot;&gt;An allusion to Romans 9:21.&lt;/span&gt;
 
-You stubbornly refuse to play their game, not explaining your religion, nor your views. You fight them at every step, and remain steadfast through torture not through strength drawn from faith, but your own will power.
+Rain is threatening, and you are hurried to the amphitheatre, stripped, and nailed to a stake. As they lift you up, you smile.
+&quot;Why are you laughing?&quot;
+&quot;I saw the glory of my God, and I rejoiced that I was free of you. I shall no longer share in your sins.&quot;
 
-The pagans in the crowd admire your grit, even if you blaspheme their gods, but the Christians there are not inspired. You don&#39;t go to your death like a martyr, but a common criminal. Papylus goes quietly afterward like a whisper after your flash.
+While the servants light the fire beneath you, you speak to them: &quot;Men, we too are human beings born of women, and we have the same body and soul as you. But looking toward God&#39;s true judgement we prefer to endure this. For here the fire burns but a short time; there it is eternal and cannot be quenched.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, pp. 33-35&quot;&gt;&lt;/span&gt;
 
-A mother in the crowd, Agathonice, turns away to go care for her son at home. She never gets her own chance to be a martyr.
+As the fire is piled high, you look up to heaven and say, &quot;Lord Jesus Christ, receive my spirit.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 35, n. 25&quot;&gt;The last words of Stephen, the first martyr, in Acts 7:59.&lt;/span&gt;
 
-&lt;div class=&quot;ending&quot; data-n=&quot;5&quot; data-title=&quot;The Common Thug&quot; data-tradition=&quot;original&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="8" name="Give a Speech (WIP)" tags="" position="750,700" size="100,100"></tw-passagedata><tw-passagedata pid="9" name="Agathonice" tags="" position="900,600" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;market&quot; data-caption=&quot;The market of Pergamum&quot; data-mono=&quot;market&quot;&gt;&lt;/div&gt;
-While walking through the markets of Pergamus, you witness a growing crowd. Hearing the chatter of the crowd, you make your way towards the front and are shocked to see two of your fellow Christians, Papylus and Carpus, being charged.
+&lt;div class=&quot;ending&quot; data-n=&quot;2&quot; data-title=&quot;A Vessel of Beauty&quot; data-true=&quot;yes&quot; data-tradition=&quot;latin&quot;&gt;&lt;/div&gt;](else:)[&lt;div class=&quot;scene&quot; data-scene=&quot;gate&quot; data-caption=&quot;Bound to the governor&#39;s horses&quot; data-mono=&quot;procession&quot;&gt;(display: &quot;Looks: gate&quot;)&lt;/div&gt;
+&quot;I am a Christian,&quot; you say, &quot;and I will not sacrifice to idols.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;menologion&quot;&gt;&lt;/span&gt;
 
-The words of Carpus fill you with inspiration, and you start making your way towards their pyres, &quot;This dinner hath been prepared for me; of this glorious dinner therefore I must needs partake and eat.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, section/page TBD&quot;&gt;Agathonice&#39;s own words in the Greek account. Author&#39;s to-do: name the translation this wording comes from.&lt;/span&gt;
+Karpos says the same beside you, more quietly, and does not take his eyes off his people.
 
-People cry out to you, saying, &quot;Have pity on your son!&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, section/page TBD&quot;&gt;&lt;/span&gt;
+There is no long trial. The governor is on his way to Sardis, and he has better things to do than argue with a bishop and his deacon in front of half of Thyatira. &quot;Bring them,&quot; he says, and swings up into his saddle.
+
+A soldier knots a rope around your wrists and ties the other end to the horse. You hear someone in the crowd call your name, and then the rope pulls tight, and you have to walk, quickly, to keep from falling. You keep your eyes on the bishop&#39;s back. If he can walk, so can you.
+
+[[The road to Sardis]] ]</tw-passagedata><tw-passagedata pid="18" name="The road to Sardis" tags="draft" position="750,825" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;sardis&quot; data-caption=&quot;The road to Sardis&quot;&gt;(display: &quot;Looks: sardis&quot;)&lt;/div&gt;
+You are bound to the horses and made to keep pace before the governor as he rides to Sardis.&lt;span class=&quot;fn&quot; data-src=&quot;menologion&quot;&gt;&lt;/span&gt;
+
+(if: $name is &quot;Karpos&quot;)[Papylos stumbles along at your side. He is younger than you, and stronger, and he keeps slowing his steps so that you will not fall behind. You want to tell him to stop it, that he will only be dragged with you, but you have no breath for talking.](else:)[Karpos stumbles along at your side. He is old for this. Twice you see him falter, and twice you shorten your own steps so that the rope will not drag him down. He notices, and shakes his head at you, but you keep doing it.]
+
+The dust from the hooves fills your mouth and eyes. The sun climbs, and the road goes on, past fields and farmhouses where people stop their work to stare at the governor&#39;s prisoners. The ones who fall are dragged. You do not fall.
+
+Far behind, so far back you might almost miss him, a single figure is following the horses. It is Agathodorus, the bishop&#39;s slave. No one has told him to come.
+
+By evening the walls of Sardis rise ahead of you, and above them the old acropolis, black against the sky.
+
+[[Sardis]]</tw-passagedata><tw-passagedata pid="19" name="Sardis" tags="draft" position="750,950" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;pyre&quot; data-caption=&quot;The fires of Sardis&quot; data-mono=&quot;stake&quot;&gt;(display: &quot;Looks: pyre (Sardis)&quot;)&lt;/div&gt;
+At Sardis you are hung on stakes and flayed. Agathodorus, who followed you all the way, is seized and tortured too, until he is perfected by death.&lt;span class=&quot;fn&quot; data-src=&quot;menologion&quot;&gt;&lt;/span&gt;
+
+(if: $name is &quot;Karpos&quot;)[As you hang there, something rises in you that you cannot hold back, and you begin to laugh.
+&quot;Karpos, why did you laugh?&quot; asks the governor.
+&quot;Because I saw the glory of God and was filled with joy.&quot;](else:)[Beside you, Karpos begins to laugh.
+&quot;Karpos, why did you laugh?&quot; asks the governor.
+&quot;Because I saw the glory of God and was filled with joy.&quot;
+
+You turn your head as far as the ropes allow, and look where he is looking. For a moment you think you see it too.]
+
+After this you are taken down from the stakes and thrown into the fire. (if: $name is &quot;Karpos&quot;)[Through the smoke you see a woman step out of the crowd: Papylos&#39;s sister, Agathonike. She walks into the furnace beside you, joyfully and of her own accord.](else:)[And through the smoke you see your sister, Agathonike, step out of the crowd. She walks into the furnace beside you, joyfully and of her own accord, and takes your hand.] Together you hand over your spirits to the Lord.
+
+(if: $name is &quot;Karpos&quot;)[&lt;div class=&quot;ending&quot; data-n=&quot;4&quot; data-title=&quot;Filled with Joy&quot; data-true=&quot;yes&quot; data-tradition=&quot;menologion&quot;&gt;&lt;/div&gt;](else:)[&lt;div class=&quot;ending&quot; data-n=&quot;2&quot; data-title=&quot;The Deacon of Thyatira&quot; data-true=&quot;yes&quot; data-tradition=&quot;menologion&quot;&gt;&lt;/div&gt;]</tw-passagedata><tw-passagedata pid="20" name="Who are you, Agathonice?" tags="draft" position="1350,450" size="100,100">(set: $name to &quot;Agathonice&quot;, $role to &quot;&quot;, $account to &quot;&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;hearth&quot; data-caption=&quot;Home&quot; data-mono=&quot;market&quot; data-who=&quot;Agathonice&quot;&gt;(display: &quot;Looks: hearth (choice)&quot;)&lt;/div&gt;
+Your name is Agathonice. This morning the news is everywhere: two Christians, Carpus and Papylus, have been taken before the governor.
+
+You stand in your doorway with the lamp still burning behind you, and the children pulling at your skirt.
+
+But who are you to them?
+
+(link: &quot;Christiana sum: I am a Christian.&quot;)[(goto: &quot;Christiana sum, Agathonice&quot;)]
+(link: &quot;A mother of Pergamum, out in the market.&quot;)[(set: $account to &quot;greek&quot;, $role to &quot;a mother of Pergamum&quot;)(goto: &quot;In the market&quot;)] &lt;span class=&quot;acct&quot;&gt;Greek account&lt;/span&gt;
+(link: &quot;A devout woman, arrested with them.&quot;)[(set: $account to &quot;latin&quot;, $role to &quot;arrested with Carpus and Pamfilus&quot;)(goto: &quot;Agathonice on trial&quot;)] &lt;span class=&quot;acct&quot;&gt;Latin account&lt;/span&gt;
+(link: &quot;Agathonike, sister of the deacon Papylos.&quot;)[(set: $account to &quot;menologion&quot;, $name to &quot;Agathonike&quot;, $role to &quot;sister of Papylos&quot;)(goto: &quot;Agathonike at Sardis&quot;)] &lt;span class=&quot;acct&quot;&gt;Menologion&lt;/span&gt;</tw-passagedata><tw-passagedata pid="21" name="Christiana sum, Agathonice" tags="draft" position="1500,450" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;pergamum&quot; data-caption=&quot;The city waits&quot; data-mono=&quot;acropolis&quot; data-who=&quot;Agathonice&quot;&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;20,41,120,39&quot; data-name=&quot;The city&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Somewhere down there they are asking the men their names. No one has asked mine.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;53,13,40,27&quot; data-name=&quot;The temple&quot;&gt;&lt;span class=&quot;feel&quot;&gt;The emperor&#39;s temple watches over the whole city. It is watching me too, I suppose. It has not noticed me yet.&lt;/span&gt;&lt;/span&gt;
+&lt;/div&gt;
+&quot;I am a Christian,&quot; you whisper.
+
+The words go nowhere. There is no proconsul here to hear them, no clerk to write them down, no crowd to shout back. Only the lamp, and the children, and the city below the window, going about its morning.
+
+No one has asked you. Not yet.
+
+But you have said it out loud now, and you find that you cannot take it back.
+
+[[Begin again-&gt;Who are you, Agathonice?]]</tw-passagedata><tw-passagedata pid="22" name="In the market" tags="draft" position="1100,575" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;market&quot; data-caption=&quot;The market of Pergamum&quot; data-mono=&quot;market&quot;&gt;(display: &quot;Looks: market&quot;)&lt;/div&gt;
+While walking through the markets of Pergamum, you witness a growing crowd. Hearing the chatter of the crowd, you make your way towards the front and are shocked to see two of your fellow Christians, Papylus and Carpus, being charged.
+
+You follow the crowd down to the amphitheatre. There, on the stake, Carpus smiles, and says that he has seen the glory of the Lord. Standing there, you see it too, and you know it for an invitation from heaven.&lt;span class=&quot;fn&quot; data-src=&quot;owen&quot; data-loc=&quot;section 42, p. 45&quot;&gt;&lt;/span&gt; You raise your voice: &quot;This dinner hath been prepared for me; of this glorious dinner therefore I must needs partake and eat.&quot;&lt;span class=&quot;fn&quot; data-src=&quot;owen&quot; data-loc=&quot;section 42, p. 46&quot;&gt;&lt;/span&gt;
+
+People cry out to you, saying, &quot;Have pity on your son!&quot;&lt;span class=&quot;fn&quot; data-src=&quot;owen&quot; data-loc=&quot;section 43, p. 46&quot;&gt;&lt;/span&gt;
 
 How do you respond?
 
-[[Stand by your decision]] or [[Be convinced]]</tw-passagedata><tw-passagedata pid="10" name="Stand by your decision" tags="" position="825,800" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;glory&quot; data-caption=&quot;Lord, help me, for I flee to thee&quot; data-mono=&quot;leap&quot;&gt;&lt;/div&gt;
-You respond to their pleas, &quot;He hath God who can have pity on him, for he is the protector of all...&quot;
+[[Stand by your decision]]
+[[Be convinced]] &lt;span class=&quot;acct&quot;&gt;What if?&lt;/span&gt;</tw-passagedata><tw-passagedata pid="23" name="Stand by your decision" tags="draft" position="1050,700" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;glory&quot; data-caption=&quot;Lord, help me, for I flee unto Thee&quot; data-mono=&quot;leap&quot;&gt;(display: &quot;Looks: glory&quot;)&lt;/div&gt;
+You respond to their pleas, &quot;He hath God Who can have pity on him, for He is the Protector of all; but I wherefore I am come...&quot;&lt;span class=&quot;fn&quot; data-src=&quot;owen&quot; data-loc=&quot;section 44, p. 46&quot;&gt;Owen&#39;s text breaks off here.&lt;/span&gt;
 
-Shedding your outer garments, you leap on to one of the blessed martyr&#39;s pyres, joining them in their witness. Shouting out you say, &quot;Lord, Lord, Lord help me, for I flee onto thee.&quot;
+Shedding your outer garments, you cast yourself upon the stake, rejoicing. Those who see it lament, &quot;Terrible sentence, unjust orders!&quot;
 
-&lt;div class=&quot;ending&quot; data-n=&quot;3&quot; data-title=&quot;The Bystander&quot; data-true=&quot;yes&quot; data-tradition=&quot;original&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="11" name="Be convinced" tags="" position="975,800" size="100,100">&lt;div class=&quot;scene&quot; data-scene=&quot;pyre&quot; data-caption=&quot;The smoke rises over Pergamum&quot; data-mono=&quot;vigil&quot;&gt;&lt;/div&gt;
+When you feel the fire touch you, you cry out three times, &quot;Lord, Lord, Lord, help me, for I flee unto Thee.&quot; And so you give up the ghost, and are perfected with the saints. Afterwards the Christians secretly take up your remains, and carefully guard them, to the glory of Christ and the praise of his martyrs.&lt;span class=&quot;fn&quot; data-src=&quot;owen&quot; data-loc=&quot;sections 44-47, p. 46&quot;&gt;&lt;/span&gt;
+
+&lt;div class=&quot;ending&quot; data-n=&quot;5&quot; data-title=&quot;The Bystander&quot; data-true=&quot;yes&quot; data-tradition=&quot;greek&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="24" name="Be convinced" tags="draft" position="1175,700" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;pyre&quot; data-caption=&quot;The smoke rises over Pergamum&quot; data-mono=&quot;vigil&quot;&gt;(display: &quot;Looks: pyre (Agathonice)&quot;)&lt;/div&gt;
 You look between both the pyres and the crowd, and allow doubt to creep in. Has this feast really been prepared for me? Or am I just trying to eat off another&#39;s plate? Who would care for my son in this life if not me?
 
-You stand conflicted long enough for members of the crowd to grab your arms and clothes and pull you back away from the flames. You stare at the fire as the rising smoke carries the  souls of the two martyrs away to the heavens. Had you missed your chance?
+You stand conflicted long enough for members of the crowd to grab your arms and clothes and pull you back away from the flames. You stare at the fire as the rising smoke carries the souls of the two martyrs away to the heavens. Had you missed your chance?
 
-&lt;div class=&quot;ending&quot; data-n=&quot;4&quot; data-title=&quot;The Mother&quot; data-tradition=&quot;original&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="12" name="Latin Recension (WIP)" tags="" position="1200,400" size="100,100">&lt;span class=&quot;tradition&quot; data-tradition=&quot;recension&quot;&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="13" name="Sources" tags="sources" position="1200,600" size="100,100">(align:&quot;==&gt;&lt;==&quot;)[&#39;&#39;Sources&#39;&#39;]
+&lt;div class=&quot;ending&quot; data-n=&quot;6&quot; data-title=&quot;The Mother&quot; data-tradition=&quot;greek&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="25" name="Agathonice on trial" tags="draft" position="1350,575" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;tribunal&quot; data-caption=&quot;Before the proconsul Optimus&quot; data-mono=&quot;choice&quot;&gt;(display: &quot;Looks: tribunal (Agathonice)&quot;)&lt;/div&gt;
+You were arrested with them, the bishop Carpus and the deacon Pamfilus, and all morning you have been made to watch. You saw them hung up and scraped. You heard Pamfilus thank God for making him a vessel of beauty. You stood at the edge of the amphitheatre in the threatening rain while they were nailed to their stakes and burned.
+
+Now the servants bring you back before the proconsul. Your clothes still smell of the smoke.
+
+He looks at you for a long moment, almost kindly. &quot;What say you? Offer sacrifice. Or would you follow the decision of your teachers?&quot;&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 6, p. 35&quot;&gt;&lt;/span&gt;
+
+Behind you, someone in the crowd has begun to call out about your children.
+
+[[Follow your teachers]]
+[[Have pity on your children]] &lt;span class=&quot;acct&quot;&gt;What if?&lt;/span&gt;</tw-passagedata><tw-passagedata pid="26" name="Follow your teachers" tags="draft" position="1300,700" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;glory&quot; data-caption=&quot;Lord Jesus Christ, assist me&quot; data-mono=&quot;leap&quot;&gt;(display: &quot;Looks: glory&quot;)&lt;/div&gt;
+&quot;I am a Christian, and I have never sacrificed to demons, but to God alone. If I am worthy, I shall eagerly desire to follow the footsteps of my teachers.&quot;
+
+The crowd cries out, &quot;Have pity on yourself and on your children!&quot; and the proconsul takes up their cry: &quot;Look to yourself. Have pity on yourself and on your children, as the crowd cries.&quot;
+&quot;My children have God, who watches over them. But I will not obey your commands, nor will I sacrifice to demons.&quot;
+&quot;Sacrifice, lest I sentence you to a similar death.&quot;
+&quot;Do what you will. But this is what I have come for, and this is what I am prepared for: to die for Christ&#39;s name.&quot;
+
+&quot;I command that Agathonice undergo the same death as Carpus and Pamfilus.&quot;
+
+Led to the spot, you remove your clothing and give it to the servants. When the crowd sees how beautiful you are, they grieve and mourn for you. The servants carry you and hang you upon a stake, and when the fire is lit beneath you, you cry out three times: &quot;Lord, Lord, Lord Jesus Christ, assist me, for I endure this for your sake.&quot; And with that, you give up your spirit.&lt;span class=&quot;fn&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 6, pp. 35-37&quot;&gt;&lt;/span&gt;
+
+&lt;div class=&quot;ending&quot; data-n=&quot;5&quot; data-title=&quot;In the Footsteps of Her Teachers&quot; data-true=&quot;yes&quot; data-tradition=&quot;latin&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="27" name="Have pity on your children" tags="draft" position="1425,700" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;hearth&quot; data-caption=&quot;Home again&quot; data-mono=&quot;market&quot;&gt;(display: &quot;Looks: hearth (pity)&quot;)&lt;/div&gt;
+You think of your children at home, and of who will feed them tonight if you do not come back. You think of the smell of the smoke in your clothes, and of what is left on the two stakes in the amphitheatre.
+
+When the servant brings the brazier, your hand is shaking so badly that the incense scatters as much on the floor as on the coals. It does not matter. The clerk writes it down. The proconsul nods, already looking past you to the next case, and someone pushes you towards the door.
+
+You walk home through the city with the rain finally falling. No one in the street knows what you have done. The baker calls out a greeting, and you hear yourself answer him.
+
+The children run to meet you at the door. They want to know where you have been all day. You hold them for a long time, longer than they like, and you do not tell them what you did today, or what it cost, or that you will never again be able to look a Christian in the eye. That night you lie awake listening to them breathe, and you tell yourself, over and over, that this is what having pity looks like.
+
+&lt;div class=&quot;ending&quot; data-n=&quot;6&quot; data-title=&quot;Pity for Her Children&quot; data-tradition=&quot;latin&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="28" name="Agathonike at Sardis" tags="draft" position="1600,575" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;pyre&quot; data-caption=&quot;The fires of Sardis&quot; data-mono=&quot;stake&quot;&gt;(display: &quot;Looks: pyre (Sardis)&quot;)&lt;/div&gt;
+Your brother Papylos and his bishop, Karpos, were bound to the governor&#39;s horses and dragged all the way from Thyatira to Sardis. You followed on foot, a day behind the dust of the horses, sleeping at the side of the road.&lt;span class=&quot;fn&quot; data-src=&quot;menologion&quot;&gt;&lt;/span&gt;
+
+You arrive in time to see them hung on stakes and flayed. You arrive in time to see the governor&#39;s men seize Agathodorus, the bishop&#39;s slave, who had followed them too, and torture him until he dies.
+
+Then Karpos begins to laugh. &quot;Karpos, why did you laugh?&quot; asks the governor. &quot;Because I saw the glory of God and was filled with joy.&quot;
+
+The soldiers take them down from the stakes and throw them into the fire. Your brother does not cry out. You are standing close enough to feel the heat on your face, close enough that no one would have to drag you.
+
+No one has arrested you. No one even knows who you are.
+
+[[Enter the furnace]]
+[[Stay with the crowd]] &lt;span class=&quot;acct&quot;&gt;What if?&lt;/span&gt;</tw-passagedata><tw-passagedata pid="29" name="Enter the furnace" tags="draft" position="1550,700" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;glory&quot; data-caption=&quot;Together they handed over their spirits&quot; data-mono=&quot;leap&quot;&gt;(display: &quot;Looks: glory&quot;)&lt;/div&gt;
+No one sentences you. No one even asks your name.
+
+You loosen your veil and let it fall. The man beside you in the crowd reaches out to stop you, and then thinks better of it, and lets his hand drop. The heat is like a wall, and then it is like a door.
+
+Joyfully, of your own accord, you walk into the furnace beside your brother.&lt;span class=&quot;fn&quot; data-src=&quot;menologion&quot;&gt;&lt;/span&gt;
+
+For a moment there is only fire. Then you feel Papylos&#39;s hand find yours, the way it did when you were children crossing the market in Thyatira, and you are not afraid of anything at all.
+
+Together you hand over your spirits to the Lord.
+
+&lt;div class=&quot;ending&quot; data-n=&quot;5&quot; data-title=&quot;Of Her Own Accord&quot; data-true=&quot;yes&quot; data-tradition=&quot;menologion&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="30" name="Stay with the crowd" tags="draft" position="1675,700" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;nightroad&quot; data-caption=&quot;The road home to Thyatira&quot; data-mono=&quot;vigil&quot;&gt;(display: &quot;Looks: nightroad&quot;)&lt;/div&gt;
+You stand at the edge of the crowd until the fire burns low. The heat dries the tears on your face before they can fall. No one there knows that the deacon in the furnace is your brother. No one is going to ask.
+
+When the crowd drifts away, you go with them. You do not decide to. Your feet simply carry you, out through the gate of Sardis and onto the road home, the same road your brother was dragged along two days ago. You can still see the marks in the dust.
+
+You walk all night. Behind you, the glow over Sardis fades to a red smear on the hills, and then to nothing.
+
+Back in Thyatira, the Christians gather to hear how the bishop and his deacon died. They speak of the bishop&#39;s laughter, and of the slave who followed him. You sit at the back and say nothing. For the rest of your life, whenever people speak of the deacon Papylos, you say nothing, and wonder whether there was a place in that fire that had been meant for you.
+
+&lt;div class=&quot;ending&quot; data-n=&quot;6&quot; data-title=&quot;The Sister Who Stayed&quot; data-tradition=&quot;menologion&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="31" name="Who are you, Agathodorus?" tags="draft" position="1850,450" size="100,100">(set: $name to &quot;Agathodorus&quot;, $role to &quot;slave of Karpos&quot;, $account to &quot;menologion&quot;)(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;sardis&quot; data-caption=&quot;The road to Sardis&quot;&gt;(display: &quot;Looks: sardis&quot;)&lt;/div&gt;
+You are Agathodorus, a slave belonging to Karpos, bishop of Thyatira.&lt;span class=&quot;fn&quot; data-src=&quot;menologion&quot;&gt;The Menologion gives Agathodorus a single sentence. He also appears in the icon on the page where you chose your martyr.&lt;/span&gt;
+
+You have carried his books, cooked his meals, and held the lamp while he read the scriptures late into the night. He has never once spoken to you as anything less than a brother.
+
+This morning the governor&#39;s soldiers came for him, and for his deacon, Papylos. They were bound to the governor&#39;s horses and dragged out onto the road to Sardis. You stood in the street with the broom still in your hand and watched them go.
+
+No one has arrested you. No one is even looking at you. A slave can go almost anywhere, as long as he keeps his head down. And the dust of the horses is still hanging in the air.
+
+[[Follow your master]]
+[[Stay behind]] &lt;span class=&quot;acct&quot;&gt;What if?&lt;/span&gt;</tw-passagedata><tw-passagedata pid="32" name="Follow your master" tags="draft" position="1800,575" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;pyre&quot; data-caption=&quot;Perfected by death&quot; data-mono=&quot;stake&quot;&gt;(display: &quot;Looks: pyre (Sardis)&quot;)&lt;/div&gt;
+You follow the horses all the way to Sardis, far enough back that no one notices you, close enough that you never once lose sight of him. When the bishop stumbles, you stumble. When he drinks at a stream, you drink. When night falls, you sleep in a ditch within sight of the soldiers&#39; fire.
+
+At Sardis they hang your master and Papylos on stakes and flay them. You do not hide. You push to the front of the crowd so that he will see a face he knows. He does see you, and his eyes say &quot;go home&quot;, and you stay exactly where you are.
+
+The soldiers notice you then. Someone points: that one came with them. They seize you and drag you before the governor, and you are tortured until you are perfected by death.&lt;span class=&quot;fn&quot; data-src=&quot;menologion&quot;&gt;&lt;/span&gt;
+
+The last thing you hear is Karpos laughing, because he has seen the glory of God. You would like to tell him that you see it too. Perhaps, in a moment, you will be able to.
+
+&lt;div class=&quot;ending&quot; data-n=&quot;7&quot; data-title=&quot;Perfected by Death&quot; data-true=&quot;yes&quot; data-tradition=&quot;menologion&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="33" name="Stay behind" tags="draft" position="1925,575" size="100,100">(display: &quot;Who (snippet)&quot;)&lt;div class=&quot;scene&quot; data-scene=&quot;emptyhouse&quot; data-caption=&quot;The bishop&#39;s house&quot; data-mono=&quot;vigil&quot;&gt;(display: &quot;Looks: emptyhouse&quot;)&lt;/div&gt;
+You watch the dust of the horses until it settles. Then you go back into the bishop&#39;s house, because you do not know what else to do, and you sweep the floor, because it is the only thing you know how to do well.
+
+The house is very quiet. His cloak is still hanging on its peg. His chair is still pulled up to the table where he left it, with the scroll he was reading still open. You do not roll it up. You tell yourself that he will want to find his place.
+
+Days pass, and then weeks. People from the church come and go, and speak in low voices, and look at you as if you are a piece of the furniture. You keep sweeping.
+
+Months later a traveller from Sardis tells the story in the marketplace: the bishop who laughed on the stake, the deacon beside him, the sister who walked into the fire. He does not mention a slave. Why would he? There was no slave there.
+
+That night you finally roll up the scroll, and put it away.
+
+&lt;div class=&quot;ending&quot; data-n=&quot;8&quot; data-title=&quot;The One Who Stayed Behind&quot; data-tradition=&quot;menologion&quot;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="34" name="Looks: tribunal (tutorial)" tags="looks" position="2200,50" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;104,26,22,36&quot; data-name=&quot;The proconsul&quot;&gt;The proconsul governed the province of Asia for Rome, usually for a single year, and he alone could sentence a free provincial to death. Each account remembers him differently: the Greek never names him, the Latin calls him Optimus, and the Menologion simply calls him the governor of Asia.&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;65,0,16,28&quot; data-name=&quot;The standard&quot;&gt;A Roman military standard. Soldiers swore oaths by their standards and honoured them almost as gods; to a Christian, they could look like one more idol.&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;29,60,13,25&quot; data-name=&quot;Carpus&quot;&gt;Carpus. The Greek account gives him no title; the Latin calls him bishop of Gordos; the Menologion makes him bishop of Thyatira.&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;14,60,14,26&quot; data-name=&quot;Papylus&quot;&gt;Papylus. The Greek calls him a citizen of Thyatira; the Latin calls him the deacon Pamfilus; the Menologion, Papylos the deacon of Thyatira.&lt;/span&gt;</tw-passagedata><tw-passagedata pid="35" name="Looks: tribunal (Carpus)" tags="looks" position="2200,175" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;65,0,16,28&quot; data-name=&quot;The standard&quot;&gt;A Roman military standard. Soldiers swore oaths by their standards and honoured them almost as gods; to a Christian, they could look like one more idol.&lt;span class=&quot;feel&quot;&gt;The three young men would not bow to Nebuchadnezzar&#39;s golden image. I will not bow to a painted cloth on a pole.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;104,26,22,36&quot; data-name=&quot;The proconsul&quot;&gt;The proconsul governed the province of Asia for Rome, usually for a single year, and he alone could sentence a free provincial to death.&lt;span class=&quot;feel&quot;&gt;So this is the man who will decide when I die. He looks tired. I had imagined someone more terrible.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;50,46,15,36&quot; data-name=&quot;A guard&quot;&gt;Soldiers of the governor&#39;s staff kept order at trials and carried out his sentences, torture included.&lt;span class=&quot;feel&quot;&gt;He grips his spear as if he expects me to run. Where would I run to? Every road out of this hall ends in the same place.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;14,60,14,26&quot; data-name=&quot;Papylus&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Papylus is trembling. He will be watching me, so I must give him something worth watching.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;29,60,13,25&quot; data-name=&quot;Carpus&quot;&gt;&lt;span class=&quot;feel&quot;&gt;I know what they will ask. I have heard the stories of the martyrs since I was a child: Stephen, Polycarp, the three young men in the furnace. Now it is my turn to become a story.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="36" name="Looks: tribunal (Papylus)" tags="looks" position="2200,300" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;65,0,16,28&quot; data-name=&quot;The standard&quot;&gt;A Roman military standard. Soldiers swore oaths by their standards and honoured them almost as gods; to a Christian, they could look like one more idol.&lt;span class=&quot;feel&quot;&gt;Gold and red, hung over everything like a second sun. Every eye in this hall is meant to rest on it. I keep mine on Carpus.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;104,26,22,36&quot; data-name=&quot;The proconsul&quot;&gt;The proconsul governed the province of Asia for Rome, usually for a single year, and he alone could sentence a free provincial to death.&lt;span class=&quot;feel&quot;&gt;He has not raised his voice once. To him this is a morning&#39;s work, and Carpus&#39;s blood is one more matter before lunch. I am the next matter.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;50,46,15,36&quot; data-name=&quot;A guard&quot;&gt;Soldiers of the governor&#39;s staff kept order at trials and carried out his sentences, torture included.&lt;span class=&quot;feel&quot;&gt;He has not looked at me once. I wonder if he has children. I wonder if he will be the one who lights the wood.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;29,60,13,25&quot; data-name=&quot;Carpus&quot;&gt;&lt;span class=&quot;feel&quot;&gt;His voice is almost gone, and still he will not say the words. I tell myself I will be as strong. I am not sure I believe me.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;14,60,14,26&quot; data-name=&quot;Papylus&quot;&gt;&lt;span class=&quot;feel&quot;&gt;My hands will not stop shaking. I hide them in my sleeves so that Carpus will not see.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="37" name="Looks: tribunal (Agathonice)" tags="looks" position="2200,550" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;104,26,22,36&quot; data-name=&quot;The proconsul Optimus&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 29, n. 11&quot;&gt;The Latin account names the proconsul Optimus, and places the trial under the emperor Decius. No other record of a proconsul of Asia by that name survives.&lt;span class=&quot;feel&quot;&gt;He asks whether I will follow my teachers. He means it as a threat. I hear it as an invitation.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;65,0,16,28&quot; data-name=&quot;The standard&quot;&gt;&lt;span class=&quot;feel&quot;&gt;The same banner that hung over Carpus and Pamfilus this morning. It has not moved. They have.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;50,46,15,36&quot; data-name=&quot;A guard&quot;&gt;&lt;span class=&quot;feel&quot;&gt;He was one of the men who held Pamfilus down. He will not look at me now.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;14,60,28,26&quot; data-name=&quot;The other prisoners&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Two more Christians, waiting their turn. They are looking at me the way I looked at Carpus this morning.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="38" name="Looks: altar" tags="looks" position="2350,425" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;91,16,28,58&quot; data-name=&quot;The emperor&#39;s statue&quot; data-src=&quot;pliny&quot; data-loc=&quot;10.96&quot;&gt;Christians were tested by asking them to honour the gods or the emperor&#39;s image. Around AD 112 Pliny the Younger, governing Bithynia, let accused Christians go free if they offered incense and wine before the emperor&#39;s statue and cursed Christ.&lt;span class=&quot;feel&quot;&gt;A stone face with a stone wreath. It cannot see me. So why do I feel it watching?&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;54,50,20,24&quot; data-name=&quot;The altar&quot;&gt;Only a pinch of incense on the coals was asked. It was a small act, and that was the point: it showed whose side you were on.&lt;span class=&quot;feel&quot;&gt;It was so little. A pinch of dust. Why does my hand still smell of it?&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;30,50,16,26&quot; data-name=&quot;Yourself&quot;&gt;Christians who gave way under persecution were called the lapsed. Whether, and how, they could ever return to the Church became one of the bitterest arguments in the Church.&lt;span class=&quot;feel&quot;&gt;I am alive. I keep saying it to myself. I am alive. It does not sound the way I thought it would.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="39" name="Looks: defiance" tags="looks" position="2350,550" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;52,0,56,36&quot; data-name=&quot;The red glow&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Out there they are stacking the wood. I can smell the pitch already.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;27,13,24,62&quot; data-name=&quot;A guard&quot;&gt;&lt;span class=&quot;feel&quot;&gt;He laughs at me. Good. Laugh. You will be telling your friends about me tonight.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;109,13,22,62&quot; data-name=&quot;Another guard&quot;&gt;&lt;span class=&quot;feel&quot;&gt;This one will not meet my eyes. Perhaps somewhere in him there is a conscience. I hope it keeps him awake.&lt;/span&gt;&lt;/span&gt;
+(if: $account is &quot;greek&quot;)[&lt;span class=&quot;look&quot; data-at=&quot;68,36,25,40&quot; data-name=&quot;Yourself&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, pp. 23-27&quot;&gt;The real Carpus of the Greek account has sharp words too: &quot;May the gods be destroyed&quot;, and on the stake, &quot;I am now rid of you&quot;. But he says them with a gentle smile, and tells the soldier lighting his fire that they were &quot;born of the same mother, Eve&quot;. This ending imagines a different man.&lt;span class=&quot;feel&quot;&gt;Let them hear me. Let the whole city hear me. My arms burn in these chains and I do not care.&lt;/span&gt;&lt;/span&gt;](else-if: $account is &quot;latin&quot;)[&lt;span class=&quot;look&quot; data-at=&quot;68,36,25,40&quot; data-name=&quot;Yourself&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, pp. 29-31&quot;&gt;The Carpus of the Latin account tells the proconsul to let the gods be &quot;defiled by dogs and crows&quot;, but answers &quot;Have pity on yourself&quot; calmly: &quot;I do have pity on myself, choosing the better part.&quot; This ending imagines a different man.&lt;span class=&quot;feel&quot;&gt;Let them hear me. Let the whole city hear me. My arms burn in these chains and I do not care.&lt;/span&gt;&lt;/span&gt;](else:)[&lt;span class=&quot;look&quot; data-at=&quot;68,36,25,40&quot; data-name=&quot;Yourself&quot; data-src=&quot;menologion&quot;&gt;In the Menologion, Karpos simply confesses the name of Christ before everyone present, and later laughs on the stake for joy. This ending imagines a different man.&lt;span class=&quot;feel&quot;&gt;Let them hear me. Let the whole city hear me. My arms burn in these chains and I do not care.&lt;/span&gt;&lt;/span&gt;]
+&lt;span class=&quot;look&quot; data-at=&quot;0,75,160,15&quot; data-name=&quot;The crowd&quot;&gt;&lt;span class=&quot;feel&quot;&gt;They cheer every time I spit at the governor. They do not care about my God. They just like a fight.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="40" name="Looks: pyre (Papylus)" tags="looks" position="2350,675" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;0,0,160,14&quot; data-name=&quot;The smoke&quot;&gt;&lt;span class=&quot;feel&quot;&gt;The smoke climbs straight up into the dark, as if it knows where it is going.&lt;/span&gt;&lt;/span&gt;
+(if: $account is &quot;latin&quot;)[&lt;span class=&quot;look&quot; data-at=&quot;42,14,34,63&quot; data-name=&quot;Yourself&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 33&quot;&gt;Pamfilus was stripped and nailed to the stake, and when he was lifted up, his face seemed happy and he smiled.&lt;span class=&quot;feel&quot;&gt;I feel no pain. I told him so, and it is true. There is someone here with me.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;86,14,34,63&quot; data-name=&quot;Carpus&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 35&quot;&gt;Carpus was hung on his stake after Pamfilus had died.&lt;span class=&quot;feel&quot;&gt;The bishop is waiting. I will go first, and he will follow, and then the woman, Agathonice.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;0,77,160,13&quot; data-name=&quot;The crowd&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 33&quot;&gt;They hurried to the amphitheatre because rain was threatening.&lt;span class=&quot;feel&quot;&gt;The first drops of rain. Will it put the fire out? I hope not. I am ready.&lt;/span&gt;&lt;/span&gt;](else:)[&lt;span class=&quot;look&quot; data-at=&quot;42,14,34,63&quot; data-name=&quot;Yourself&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 27&quot;&gt;Papylus was the first to be nailed to the stake and lifted up; when the fire came near, he prayed in peace and gave up his soul.&lt;span class=&quot;feel&quot;&gt;The heat is a wall. I thought I would be afraid. I am, but underneath the fear there is something quiet, like the hush before the reading in church.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;86,14,34,63&quot; data-name=&quot;Carpus&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 27&quot;&gt;Carpus smiled on his stake, and told the bystanders that he had seen the glory of the Lord.&lt;span class=&quot;feel&quot;&gt;Carpus, still here beside me. I will go first, brother. I will hold the door.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;0,77,160,13&quot; data-name=&quot;The crowd&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 27&quot;&gt;They hastened to the amphitheatre, that they might all the more quickly depart from the world.&lt;span class=&quot;feel&quot;&gt;So many faces. Somewhere among them are my children in the faith. I pray they are not watching. I pray they are.&lt;/span&gt;&lt;/span&gt;]</tw-passagedata><tw-passagedata pid="41" name="Looks: pyre (Carpus)" tags="looks" position="2500,50" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;0,0,160,14&quot; data-name=&quot;The smoke&quot;&gt;&lt;span class=&quot;feel&quot;&gt;The first smoke is already rising. $P went first.&lt;/span&gt;&lt;/span&gt;
+(if: $account is &quot;latin&quot;)[&lt;span class=&quot;look&quot; data-at=&quot;42,14,34,63&quot; data-name=&quot;Pamfilus&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 33&quot;&gt;Pamfilus died first, smiling on the stake, after telling the servants that the fire here burns but a short time.&lt;span class=&quot;feel&quot;&gt;He smiled. My deacon smiled. Now I understand what he saw.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;86,14,34,63&quot; data-name=&quot;Yourself&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 5, p. 35&quot;&gt;&quot;Lord Jesus Christ, you know that we suffer this for your name&#39;s sake.&quot;&lt;span class=&quot;feel&quot;&gt;The rain on my face, and the fire at my feet. For your name&#39;s sake.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;0,77,160,13&quot; data-name=&quot;The crowd&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Somewhere among them is Agathonice. They will ask her next.&lt;/span&gt;&lt;/span&gt;](else:)[&lt;span class=&quot;look&quot; data-at=&quot;42,14,34,63&quot; data-name=&quot;Papylus&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 27&quot;&gt;Papylus died first, praying in peace as the fire came near.&lt;span class=&quot;feel&quot;&gt;Papylus is silent now. Wait for me, brother.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;86,14,34,63&quot; data-name=&quot;Yourself&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 27&quot;&gt;Carpus told the soldier who lit his fire, &quot;We too were born of the same mother, Eve, and we have the same flesh.&quot;&lt;span class=&quot;feel&quot;&gt;The soldier&#39;s hands are shaking as he lights the wood. I am not angry with him. He is my brother too, whether he knows it or not.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;0,77,160,13&quot; data-name=&quot;The crowd&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, pp. 27-29&quot;&gt;The bystanders asked Carpus why he was laughing. Among them stood Agathonice, who saw the same glory he did.&lt;span class=&quot;feel&quot;&gt;They ask why I am laughing. If only they could see what I see.&lt;/span&gt;&lt;/span&gt;]</tw-passagedata><tw-passagedata pid="42" name="Looks: pyre (Agathonice)" tags="looks" position="2500,175" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;0,0,160,14&quot; data-name=&quot;The smoke&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Two columns of smoke, leaning together as they rise. I watch until I cannot tell them apart.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;42,14,34,63&quot; data-name=&quot;Papylus&quot; data-src=&quot;owen&quot; data-loc=&quot;section 37, p. 45&quot;&gt;Papylus died first, nailed to the stake and lifted up, praying as the fire came near.&lt;span class=&quot;feel&quot;&gt;Papylus, who called all of us his children. He was the first to go, and he went without a sound.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;86,14,34,63&quot; data-name=&quot;Carpus&quot; data-src=&quot;owen&quot; data-loc=&quot;sections 38-39, p. 45&quot;&gt;Carpus smiled on the stake: &quot;I saw the glory of the Lord, and I was glad.&quot;&lt;span class=&quot;feel&quot;&gt;Carpus is smiling. How can he be smiling? The feast he spoke of: was it really set for me as well?&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;0,77,160,13&quot; data-name=&quot;The crowd&quot; data-src=&quot;owen&quot; data-loc=&quot;section 43, p. 46&quot;&gt;The people cried out to Agathonice, &quot;Have pity on your son.&quot;&lt;span class=&quot;feel&quot;&gt;Their hands are still on my sleeves. Some pull hard. Some only rest there, as if they are as frightened as I am.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="43" name="Looks: pyre (Sardis)" tags="looks" position="2500,300" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;0,0,160,14&quot; data-name=&quot;The smoke&quot;&gt;&lt;span class=&quot;feel&quot;&gt;The smoke rises over Sardis, a long way from home.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;42,14,34,63&quot; data-name=&quot;Papylos&quot; data-src=&quot;menologion&quot;&gt;The Menologion calls Papylos the deacon of Thyatira, and Agathonike his sister.&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Papylos&quot;)[Flayed, and still breathing. I did not know a body could hold this much pain and still pray.](else-if: $name is &quot;Agathonike&quot;)[My little brother. He used to hide behind me when the dogs barked.](else:)[The deacon. He never once complained on the road.]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;86,14,34,63&quot; data-name=&quot;Karpos&quot; data-src=&quot;menologion&quot;&gt;Karpos laughs on the stake: &quot;Because I saw the glory of God and was filled with joy.&quot;&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Karpos&quot;)[I see it, the glory of God, and I cannot help laughing. Let the governor think me mad.](else-if: $name is &quot;Agathodorus&quot;)[My master is laughing. I have heard him laugh like that only at the font, when a child was baptised.](else:)[Karpos is laughing. On the stake. And I believe him.]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;0,77,160,13&quot; data-name=&quot;The crowd&quot; data-src=&quot;revelation&quot; data-loc=&quot;3:1-6&quot;&gt;Sardis, the old capital of Lydia, was another of the Seven Churches of the Book of Revelation.&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Agathonike&quot;)[Strangers. None of them knows who I am. I could walk away, and no one would stop me.](else:)[Strangers. Not one face I know, except perhaps Agathodorus, somewhere at the back.]&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="44" name="Looks: market" tags="looks" position="2500,425" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;0,14,128,26&quot; data-name=&quot;The colonnade&quot;&gt;Greek city markets were lined with stoas: long roofed colonnades where people shopped, gossiped, and argued in the shade.&lt;span class=&quot;feel&quot;&gt;Usually there is shouting about prices under these columns. Today there are only whispers.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;128,0,32,40&quot; data-name=&quot;The smoke&quot;&gt;Under Roman law, burning alive was a punishment kept for the worst crimes, such as arson and sacrilege.&lt;span class=&quot;feel&quot;&gt;Too much smoke for a baker&#39;s oven. Something large is burning over there.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;6,38,34,26&quot; data-name=&quot;A fruit stall&quot;&gt;&lt;span class=&quot;feel&quot;&gt;I came out to buy figs for my son. The seller is not even watching his figs; he is watching the crowd like everyone else.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;44,52,74,30&quot; data-name=&quot;The crowd&quot;&gt;&lt;span class=&quot;feel&quot;&gt;I know some of these faces. The baker. The wool merchant&#39;s wife. They are all whispering the same two names.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;64,60,14,26&quot; data-name=&quot;Yourself&quot; data-src=&quot;owen&quot; data-loc=&quot;sections 42-43, pp. 45-46&quot;&gt;The Greek account calls her only &quot;a certain Agathonica&quot;, standing in the crowd. It mentions her son only when the people cry out to her to have pity on him.&lt;span class=&quot;feel&quot;&gt;My heart is beating in my ears. I only came out for bread and figs.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="45" name="Looks: glory" tags="looks" position="2500,550" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;0,0,160,24&quot; data-name=&quot;The light&quot;&gt;&lt;span class=&quot;feel&quot;&gt;There is no smoke here, and no heat. Only light, and it does not hurt my eyes.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;53,24,16,34&quot; data-name=&quot;Papylus&quot;&gt;&lt;span class=&quot;look-label&quot;&gt;$P&lt;/span&gt;&lt;span class=&quot;feel&quot;&gt;$P, at peace: the first of us home.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;72,16,16,34&quot; data-name=&quot;Carpus&quot;&gt;&lt;span class=&quot;look-label&quot;&gt;$C&lt;/span&gt;&lt;span class=&quot;feel&quot;&gt;(if: $account is &quot;greek&quot;)[Carpus is smiling, just as he smiled in the fire. Now I understand why.](else:)[$C, my teacher. I followed his footsteps all the way here.]&lt;/span&gt;&lt;/span&gt;
+(if: $account is &quot;greek&quot;)[&lt;span class=&quot;look&quot; data-at=&quot;91,24,16,34&quot; data-name=&quot;Yourself&quot; data-src=&quot;owen&quot; data-loc=&quot;p. 42&quot;&gt;Owen, writing in 1927, insists that Agathonica &quot;did not commit suicide, but was condemned, like the others&quot;, and thinks that part of her story has dropped out of the Greek text.&lt;span class=&quot;feel&quot;&gt;My son. I think of him, and the thought no longer tears at me. God, who can have pity on him, is here, all around me.&lt;/span&gt;&lt;/span&gt;](else-if: $account is &quot;latin&quot;)[&lt;span class=&quot;look&quot; data-at=&quot;91,24,16,34&quot; data-name=&quot;Yourself&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 7, p. 37&quot;&gt;The Latin account dates the deaths of Carpus, Pamfilus, and Agathonice to the thirteenth of April, under Decius.&lt;span class=&quot;feel&quot;&gt;My children have God, who watches over them. I said it, and now I see that it is true.&lt;/span&gt;&lt;/span&gt;](else:)[&lt;span class=&quot;look&quot; data-at=&quot;91,24,16,34&quot; data-name=&quot;Yourself&quot; data-src=&quot;menologion&quot;&gt;In the Menologion, Agathonike entered the furnace joyfully, of her own accord.&lt;span class=&quot;feel&quot;&gt;No one sent me. I came. And I am so glad I came.&lt;/span&gt;&lt;/span&gt;]
+&lt;span class=&quot;look&quot; data-at=&quot;0,74,160,16&quot; data-name=&quot;The clouds&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Far below, through the clouds, I think I can see a thread of smoke over the city.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="46" name="Looks: sardis" tags="looks" position="2500,675" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;116,6,44,30&quot; data-name=&quot;Sardis&quot; data-src=&quot;revelation&quot; data-loc=&quot;3:1-6&quot;&gt;Sardis, the old capital of the kingdom of Lydia, sat beneath a steep acropolis. It was another of the Seven Churches of the Book of Revelation.&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Agathodorus&quot;)[So that is where they are taking him. I have never been so far from home.](else:)[Sardis. They mean to make a show of us in someone else&#39;s city.]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;86,36,32,36&quot; data-name=&quot;The governor&quot; data-src=&quot;menologion&quot;&gt;The Menologion says the martyrs were bound to horses and made to keep pace before the governor all the way to Sardis.&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Agathodorus&quot;)[He has not even noticed me. Good.](else:)[He does not look back at us once.]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;60,50,14,28&quot; data-name=&quot;Karpos&quot; data-src=&quot;menologion&quot;&gt;Karpos, bishop of Thyatira.&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Karpos&quot;)[Keep walking. If I fall, they will drag me, and Papylos will see it.](else-if: $name is &quot;Agathodorus&quot;)[My master. He is old for this. Lord, keep him on his feet.](else:)[He keeps looking back at us, as if we are the ones who need comfort.]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;40,53,14,28&quot; data-name=&quot;Papylos&quot; data-src=&quot;menologion&quot;&gt;Papylos, his deacon.&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Papylos&quot;)[My bishop walks ahead of me, the way he always has.](else-if: $name is &quot;Agathodorus&quot;)[The deacon is limping. He is trying not to let my master see.](else:)[My brother, stumbling in the dust.]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;3,66,13,20&quot; data-name=&quot;Agathodorus&quot; data-src=&quot;menologion&quot;&gt;&quot;Agathodorus, a slave belonging to the saint, had followed them and was also tortured until he was perfected by the death.&quot;&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Agathodorus&quot;)[Far enough back that no one notices. Close enough that I never lose sight of him.](else:)[Someone is following, a long way back. Is that Agathodorus?]&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="47" name="Looks: tribunal (questioning)" tags="looks" position="2200,425" size="100,100">(if: $account is &quot;greek&quot;)[&lt;span class=&quot;look&quot; data-at=&quot;104,26,22,36&quot; data-name=&quot;The proconsul&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 23&quot;&gt;The Greek account never gives the proconsul a name. It says only that he was in residence in Pergamum when the Christians were brought before him.&lt;span class=&quot;feel&quot;&gt;He speaks of the emperors&#39; decrees as if they were the weather: not cruel, not kind, simply there.&lt;/span&gt;&lt;/span&gt;](else-if: $account is &quot;latin&quot;)[&lt;span class=&quot;look&quot; data-at=&quot;104,26,22,36&quot; data-name=&quot;The proconsul Optimus&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 29, n. 11&quot;&gt;The Latin account names him Optimus and places the trial under the emperor Decius, but no other record of a proconsul of Asia by that name survives.&lt;span class=&quot;feel&quot;&gt;Optimus. The best. Someone&#39;s mother had high hopes for him.&lt;/span&gt;&lt;/span&gt;](else:)[&lt;span class=&quot;look&quot; data-at=&quot;104,26,22,36&quot; data-name=&quot;The governor of Asia&quot; data-src=&quot;menologion&quot;&gt;The Menologion calls him simply the governor of Asia. He has the Christians arrested at Thyatira, and drags them to Sardis.&lt;span class=&quot;feel&quot;&gt;He has a long ride ahead of him, and we are delaying it.&lt;/span&gt;&lt;/span&gt;]
+&lt;span class=&quot;look&quot; data-at=&quot;65,0,16,28&quot; data-name=&quot;The standard&quot;&gt;&lt;span class=&quot;feel&quot;&gt;(if: $name is $C)[Gold and red over everything. The emperor&#39;s sign. I have a different one.](else:)[I keep my eyes on it so that I do not have to look at what they did to $C.]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;50,46,15,36&quot; data-name=&quot;A guard&quot;&gt;&lt;span class=&quot;feel&quot;&gt;He shifts his grip on his spear and yawns. For him, this is an ordinary day.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;29,60,13,25&quot; data-name=&quot;Carpus&quot;&gt;&lt;span class=&quot;look-label&quot;&gt;$C&lt;/span&gt;(if: $account is &quot;greek&quot;)[&lt;span class=&quot;feel&quot;&gt;(if: $name is $C)[My answer is ready. I have been rehearsing it all my life.](else:)[Carpus answered him first, and talked of the true God until he was hung up. His voice is almost gone now.]&lt;/span&gt;](else-if: $account is &quot;latin&quot;)[&lt;span class=&quot;feel&quot;&gt;(if: $name is $C)[Gordos is a long way from here. I wonder whether they have heard yet.](else:)[The bishop, hanging from the beam. He told the proconsul that he pities himself, choosing the better part.]&lt;/span&gt;](else:)[&lt;span class=&quot;feel&quot;&gt;(if: $name is $C)[My people are watching. I am their bishop. Whatever I do now, I am teaching them.](else:)[My bishop. He has never looked so calm.]&lt;/span&gt;]&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;14,60,14,26&quot; data-name=&quot;Papylus&quot;&gt;&lt;span class=&quot;look-label&quot;&gt;$P&lt;/span&gt;(if: $account is &quot;greek&quot;)[&lt;span class=&quot;feel&quot;&gt;(if: $name is $P)[He will ask where I come from. Thyatira. And my children. I have so many.](else:)[Papylus, waiting his turn. He has children all over Asia, and every one of them will hear how this went.]&lt;/span&gt;](else-if: $account is &quot;latin&quot;)[&lt;span class=&quot;feel&quot;&gt;(if: $name is $P)[The bishop has gone first. Now I must follow.](else:)[Pamfilus, my deacon. He will follow me, as he always has.]&lt;/span&gt;](else:)[&lt;span class=&quot;feel&quot;&gt;(if: $name is $P)[I serve at the bishop&#39;s side. I will serve there now.](else:)[Papylos, my deacon, standing at my side as he does in church.]&lt;/span&gt;]&lt;/span&gt;</tw-passagedata><tw-passagedata pid="48" name="Looks: scribe" tags="looks" position="2200,675" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;26,42,16,20&quot; data-name=&quot;The clerk&quot;&gt;Roman courts kept written records of their hearings, question by question. Many accounts of the martyrs are written in the same question-and-answer form.&lt;span class=&quot;feel&quot;&gt;He writes down my words without hearing them. Tomorrow, when I am dead, they will still be on his tablet.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;35,55,14,6&quot; data-name=&quot;The wax tablet&quot;&gt;Notes were scratched into wax with the point of a stylus. The flat end smoothed the wax again, so that the tablet could be used over and over.&lt;span class=&quot;feel&quot;&gt;One stroke of the flat end, and the whole answer is gone. I would rather it were carved in stone.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;3,8,40,34&quot; data-name=&quot;The shelves&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Rolls and rolls of records. How many of us are in there already?&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;60,10,20,24&quot; data-name=&quot;The window&quot;&gt;&lt;span class=&quot;feel&quot;&gt;A square of blue sky. Somewhere out there people are buying bread and arguing about the price of oil.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;106,28,20,34&quot; data-name=&quot;The proconsul&quot;&gt;&lt;span class=&quot;feel&quot;&gt;He has heard &quot;I am a Christian&quot; so many times that it bores him. It does not bore me.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;70,56,14,26&quot; data-name=&quot;Yourself&quot;&gt;&lt;span class=&quot;feel&quot;&gt;I said the most important thing first. Now he wants the least important.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="49" name="Looks: speech" tags="looks" position="2350,50" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;51,20,17,42&quot; data-name=&quot;The statue of a god&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 25&quot;&gt;Carpus tells the proconsul that these gods never lived and so cannot die: made of earth&#39;s substance, they are destroyed by time.&lt;span class=&quot;feel&quot;&gt;Marble, bronze, and paint. Somebody made it; somebody will break it. My God made the somebody.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;110,26,20,36&quot; data-name=&quot;The proconsul&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 25&quot;&gt;&quot;By allowing you to babble on so much, I have led you to blaspheme the gods and the august emperors.&quot;&lt;span class=&quot;feel&quot;&gt;He is listening, in spite of himself. That is more than I hoped for.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;68,36,22,38&quot; data-name=&quot;Yourself&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Greek recension, p. 23&quot;&gt;Carpus quotes Jesus to the proconsul: the true worshippers &quot;worship God in spirit and in truth&quot; (John 4:23).&lt;span class=&quot;feel&quot;&gt;I am not afraid. I thought I would be. I am only sorry he cannot see what I see.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;88,30,22,18&quot; data-name=&quot;The words&quot;&gt;&lt;span class=&quot;feel&quot;&gt;They will write these words down. Someone will read them one day, long after Pergamum has fallen.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;0,78,160,12&quot; data-name=&quot;The crowd&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Some of them are laughing at me. One or two are not.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="50" name="Looks: rack" tags="looks" position="2350,175" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;68,14,26,44&quot; data-name=&quot;Carpus&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, pp. 31-33&quot;&gt;&lt;span class=&quot;look-label&quot;&gt;(if: $name is &quot;Pamfilus&quot;)[Pamfilus](else:)[Carpus]&lt;/span&gt;(if: $name is &quot;Pamfilus&quot;)[Three pairs of torturers took turns on Pamfilus, and he made no cry of pain.&lt;span class=&quot;feel&quot;&gt;The pain is like a sea, and I am floating on it. There is someone holding me up.&lt;/span&gt;](else:)[Carpus was scraped beyond all measure, until he was in agony and could not utter a sound.&lt;span class=&quot;feel&quot;&gt;I said I pity myself. I meant it. This is what pity looks like, from the inside.&lt;/span&gt;]&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;32,46,32,30&quot; data-name=&quot;A torturer&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, p. 31, n. 14&quot;&gt;The ungulae, or claws, were iron hooks used to tear and scrape the flesh.&lt;span class=&quot;feel&quot;&gt;He is breathing hard. This is work for him.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;96,46,32,30&quot; data-name=&quot;Another torturer&quot;&gt;&lt;span class=&quot;feel&quot;&gt;This one keeps glancing at the proconsul, waiting to be told to stop. He is not told.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;132,40,22,42&quot; data-name=&quot;The brazier&quot;&gt;&lt;span class=&quot;feel&quot;&gt;They keep the irons hot. It makes no difference. Nothing makes any difference now.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="51" name="Looks: gate" tags="looks" position="2350,300" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;0,8,70,22&quot; data-name=&quot;The gate of Thyatira&quot; data-src=&quot;menologion&quot;&gt;The Menologion makes Karpos the bishop of Thyatira, and Papylos a deacon there.&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Karpos&quot;)[I have walked through this gate a thousand times. I think this is the last.](else:)[Home. I always thought I would die here.]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;20,40,26,22&quot; data-name=&quot;Onlookers&quot;&gt;&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Karpos&quot;)[My people. I baptised that one. Do not weep, child. Watch.](else:)[I know their faces. I know their children&#39;s names.]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;96,36,32,36&quot; data-name=&quot;The governor&quot; data-src=&quot;menologion&quot;&gt;The governor of Asia had them bound to horses and made to keep pace before him as he rode to Sardis.&lt;span class=&quot;feel&quot;&gt;He has not looked at us once. We are luggage.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;80,48,15,26&quot; data-name=&quot;A soldier&quot;&gt;&lt;span class=&quot;feel&quot;&gt;He ties the knot the way you would tie up a goat. Quickly, and without thinking about it.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;60,48,14,26&quot; data-name=&quot;Karpos&quot;&gt;&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Karpos&quot;)[The rope burns already. It will burn worse by Sardis.](else:)[My bishop. He holds out his wrists to the soldier as if he were offering a blessing.]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;44,50,14,26&quot; data-name=&quot;Papylos&quot;&gt;&lt;span class=&quot;feel&quot;&gt;(if: $name is &quot;Papylos&quot;)[Keep up. Keep your feet. Keep your eyes on him.](else:)[Papylos, my deacon. Lord, give him strength for the road.]&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="52" name="Looks: hearth (choice)" tags="looks" position="2650,50" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;64,46,14,26&quot; data-name=&quot;Yourself&quot;&gt;&lt;span class=&quot;feel&quot;&gt;A mother. A Christian. A woman of Pergamum. Which of these will the day ask me to be?&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;52,58,10,16&quot; data-name=&quot;A child&quot;&gt;&lt;span class=&quot;feel&quot;&gt;She wants to know why everyone in the street is whispering. I do not know what to tell her.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;78,60,10,16&quot; data-name=&quot;Another child&quot;&gt;&lt;span class=&quot;feel&quot;&gt;He has not noticed anything. He only wants his breakfast.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;124,14,26,50&quot; data-name=&quot;The door&quot;&gt;&lt;span class=&quot;feel&quot;&gt;The street is full of people hurrying the same way. Towards the tribunal.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;56,14,16,12&quot; data-name=&quot;The lamp&quot;&gt;&lt;span class=&quot;feel&quot;&gt;I forgot to put it out. It has been burning all morning.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;86,54,30,20&quot; data-name=&quot;The table&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Bread, and figs from the market. An ordinary morning, until it was not.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="53" name="Looks: hearth (pity)" tags="looks" position="2650,175" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;64,46,14,26&quot; data-name=&quot;Yourself&quot;&gt;&lt;span class=&quot;feel&quot;&gt;My hands still smell of the incense. I have washed them three times.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;52,58,10,16&quot; data-name=&quot;Your daughter&quot;&gt;&lt;span class=&quot;feel&quot;&gt;She asks why I am crying. I tell her it is the smoke from the lamp.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;78,60,10,16&quot; data-name=&quot;Your son&quot;&gt;&lt;span class=&quot;feel&quot;&gt;He climbs into my lap as if nothing has happened. For him, nothing has.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;124,14,26,50&quot; data-name=&quot;The door&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Every footstep in the street, I think it is one of the brethren come to ask me why.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;56,14,16,12&quot; data-name=&quot;The lamp&quot; data-src=&quot;musurillo&quot; data-loc=&quot;Latin recension, section 6, p. 35&quot;&gt;&quot;Have pity on yourself and on your children,&quot; the crowd cried, and the proconsul took up their cry.&lt;span class=&quot;feel&quot;&gt;I did have pity. I keep telling myself that. I did.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;86,54,30,20&quot; data-name=&quot;The table&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Bread on the table, and three of us to eat it. That is what I bought today.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="54" name="Looks: nightroad" tags="looks" position="2650,300" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;0,24,62,34&quot; data-name=&quot;Sardis&quot; data-src=&quot;menologion&quot;&gt;In the Menologion, Agathonike enters the furnace joyfully, of her own accord. This ending imagines that she did not.&lt;span class=&quot;feel&quot;&gt;The glow is still there on the hills behind me. I will not look back again.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;122,4,16,16&quot; data-name=&quot;The moon&quot;&gt;&lt;span class=&quot;feel&quot;&gt;The same moon is shining on the stakes at Sardis. On what is left of them.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;110,52,50,14&quot; data-name=&quot;The road home&quot;&gt;&lt;span class=&quot;feel&quot;&gt;The marks of the horses are still in the dust. I walk in them all the way.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;94,42,14,26&quot; data-name=&quot;Yourself&quot;&gt;&lt;span class=&quot;feel&quot;&gt;Alive. Alone. Going home to tell them, or to tell them nothing.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="55" name="Looks: emptyhouse" tags="looks" position="2650,425" size="100,100">&lt;span class=&quot;look&quot; data-at=&quot;58,46,26,28&quot; data-name=&quot;Yourself&quot; data-src=&quot;menologion&quot;&gt;In the Menologion, Agathodorus followed his master to Sardis and died there. This ending imagines that he did not.&lt;span class=&quot;feel&quot;&gt;Sweep. Sweep. As long as I am sweeping I do not have to think.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;28,42,14,24&quot; data-name=&quot;His chair&quot;&gt;&lt;span class=&quot;feel&quot;&gt;His chair, pulled up to the table where he left it.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;93,22,16,26&quot; data-name=&quot;His cloak&quot;&gt;&lt;span class=&quot;feel&quot;&gt;He will not need it where he has gone. I cannot bring myself to take it down.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;124,14,26,50&quot; data-name=&quot;The door&quot;&gt;&lt;span class=&quot;feel&quot;&gt;The road to Sardis starts just past that door. I could still go.&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;look&quot; data-at=&quot;18,12,22,20&quot; data-name=&quot;The window&quot;&gt;&lt;span class=&quot;feel&quot;&gt;The dust dances in the light. He used to say that was the angels, sweeping too.&lt;/span&gt;&lt;/span&gt;</tw-passagedata><tw-passagedata pid="56" name="Sources" tags="sources" position="1700,50" size="100,100">(align:&quot;==&gt;&lt;==&quot;)[&#39;&#39;Sources&#39;&#39;]
 
 &lt;div class=&quot;bib&quot;&gt;
-&lt;p class=&quot;source&quot; data-key=&quot;musurillo&quot;&gt;Musurillo, Herbert, ed. and trans. //The Acts of the Christian Martyrs//. Oxford: Clarendon Press, 1972.&lt;/p&gt;
+&lt;p class=&quot;source&quot; data-key=&quot;musurillo&quot;&gt;Musurillo, Herbert, ed. and trans. //The Acts of the Christian Martyrs//. Oxford: Clarendon Press, 1972. &quot;The Martyrdom of Saints Carpus, Papylus, and Agathonice&quot;, pp. 22-37.&lt;/p&gt;
+&lt;p class=&quot;source&quot; data-key=&quot;owen&quot;&gt;Owen, E. C. E., trans. &quot;The Acts of SS. Carpus, Papylus, and Agathonica.&quot; In //Some Authentic Acts of the Early Martyrs//, pp. 42-46. Oxford: Clarendon Press, 1927.&lt;/p&gt;
+&lt;p class=&quot;source&quot; data-key=&quot;menologion&quot;&gt;//Menologion of Basil II//, 13 October, p. 112: &quot;The passion of the holy martyrs Karpos, Papylos, and their companions, Agathodorus and Agathonike.&quot; Translated by Charles Kuper, Dumbarton Oaks.&lt;/p&gt;
 &lt;p class=&quot;source&quot; data-key=&quot;eusebius&quot;&gt;Eusebius of Caesarea. //Ecclesiastical History//.&lt;/p&gt;
+&lt;p class=&quot;source&quot; data-key=&quot;pliny&quot;&gt;Pliny the Younger. //Letters//, Book 10, letter 96, to the emperor Trajan.&lt;/p&gt;
+&lt;p class=&quot;source&quot; data-key=&quot;revelation&quot;&gt;The Bible. Book of Revelation.&lt;/p&gt;
 &lt;p class=&quot;source&quot; data-key=&quot;oca&quot;&gt;Icon of Saints Carpus, Papylus, Agathodorus, and Agathonice (feast of 13 October). Orthodox Church in America, images.oca.org.&lt;/p&gt;
 &lt;/div&gt;
-(link-undo: &quot;Return to the story&quot;)</tw-passagedata><tw-passagedata pid="14" name="Footer" tags="footer" position="1200,100" size="100,100">&lt;div class=&quot;toolbar&quot;&gt;(link-goto: &quot;Sources&quot;, &quot;Sources&quot;)&lt;button class=&quot;notes-toggle&quot; type=&quot;button&quot; title=&quot;Show or hide footnotes (N)&quot;&gt;Notes&lt;/button&gt;&lt;span class=&quot;endings-count&quot;&gt;&lt;/span&gt;(link: &quot;Restart&quot;)[(restart:)]&lt;/div&gt;</tw-passagedata><tw-passagedata pid="15" name="Author Guide" tags="guide" position="1450,100" size="100,100">&#39;&#39;AUTHOR GUIDE&#39;&#39; - nothing links here; it is a reference for writing the game. Copy the lines in grey into any passage.
+(link-undo: &quot;Return to the story&quot;)</tw-passagedata><tw-passagedata pid="57" name="Footer" tags="footer" position="1700,175" size="100,100">&lt;div class=&quot;toolbar&quot;&gt;(link-goto: &quot;Sources&quot;, &quot;Sources&quot;)&lt;button class=&quot;notes-toggle&quot; type=&quot;button&quot; title=&quot;Show or hide footnotes (N)&quot;&gt;Notes&lt;/button&gt;&lt;button class=&quot;music-toggle&quot; type=&quot;button&quot; title=&quot;Play or stop the music (M)&quot;&gt;Music&lt;/button&gt;&lt;span class=&quot;endings-count&quot;&gt;&lt;/span&gt;(link: &quot;Restart&quot;)[(restart:)]&lt;/div&gt;</tw-passagedata><tw-passagedata pid="58" name="Author Guide" tags="guide" position="1450,100" size="100,100">&#39;&#39;AUTHOR GUIDE&#39;&#39; - nothing links here; it is a reference for writing the game. Copy the lines in grey into any passage.
 
 &#39;&#39;1. Footnotes and citations&#39;&#39;
 Put a footnote right after the words it explains:
@@ -1655,20 +2857,48 @@ Keys should be short, lower-case, with no spaces.
 &#39;&#39;3. Pictures&#39;&#39;
 Pixel-art scene drawn by the game:
 `&lt;div class=&quot;scene&quot; data-scene=&quot;pyre&quot; data-caption=&quot;Caption under the picture&quot;&gt;&lt;/div&gt;`
-Scenes available: pergamum, tribunal, defiance, market, altar, pyre, glory. Several can share one scene.
+Scenes available: pergamum, tribunal, defiance, market, altar, pyre, glory, sardis, scribe, speech, rack, hearth, emptyhouse, nightroad, gate. Several can share one scene.
 Your own picture instead (for example a PNG drawn in Piskel or Aseprite, saved in an images folder next to the published HTML file):
 `&lt;div class=&quot;scene&quot; data-img=&quot;images/my-picture.png&quot; data-caption=&quot;Caption&quot;&gt;&lt;/div&gt;`
 New drawn scenes go in Story, then JavaScript, in the SCENE LIBRARY section; the instructions are written there.
 
+&#39;&#39;3b. Things to look at in a picture&#39;&#39;
+Put clickable things inside a scene&#39;s div, one per line. The text before the feel part says what the thing is; the feel part is what the player&#39;s character thinks about it:
+`&lt;div class=&quot;scene&quot; data-scene=&quot;tribunal&quot; data-caption=&quot;Caption&quot; data-who=&quot;Papylus&quot;&gt;`
+`&lt;span class=&quot;look&quot; data-at=&quot;104,26,22,36&quot; data-name=&quot;The proconsul&quot;&gt;What it is.&lt;span class=&quot;feel&quot;&gt;What Papylus feels about it.&lt;/span&gt;&lt;/span&gt;`
+`&lt;/div&gt;`
+* data-at is x, y, width, height on the picture: drawn scenes are 160 wide and 90 tall, with 0,0 at the top left. Where two boxes overlap, the later line wins.
+* data-who (on the scene) names whose thoughts they are. Since the boxes belong to the passage, not the scene, two characters can feel differently about the same picture.
+* Either part may be left out: no feel span gives facts only (as on the title screen); a look with only a feel span gives thoughts only.
+* To place a new box, set LOOK_DEBUG to true at the top of Story JavaScript: every box is outlined and the bar under the picture shows the x, y under the mouse.
+* One-colour pictures have a different layout, so they need data-mono-at (on a 128 by 72 grid); a look without it cannot be clicked in one-colour mode.
+* Footnotes do not work inside these; the same Harlowe traps as in notes apply.
+
 &#39;&#39;4. Endings&#39;&#39;
 At the bottom of an ending passage:
-`&lt;div class=&quot;ending&quot; data-n=&quot;6&quot; data-title=&quot;Name of the Ending&quot; data-tradition=&quot;recension&quot;&gt;&lt;/div&gt;`
+`&lt;div class=&quot;ending&quot; data-n=&quot;7&quot; data-title=&quot;Name of the Ending&quot; data-tradition=&quot;latin&quot;&gt;&lt;/div&gt;`
 * data-n is the ending&#39;s number in its list; data-title is its name.
-* data-tradition is original or recension. Each tradition keeps its own separate list and count; the title screen has a tab for each.
+* data-tradition is greek, latin or menologion. Each account keeps its own separate list and count; the title screen has a tab for each.
+* Add data-true=&quot;yes&quot; when the ending follows the source; without it the card says &quot;What if?&quot;.
+* A passage that every account shares can hold one ending per account, each wrapped in an `(if:)` on `$account`: see Sacrifice or Curse the Romans.
 * Add data-true=&quot;yes&quot; for a True Ending.
 * Totals are counted from the passages, so you never type &quot;5 endings&quot; anywhere: add a sixth ending passage and every page says 6.
 * While you are still writing, set SHOW_ENDING_TOTALS to false at the top of Story JavaScript. The game then says &quot;Ending 2&quot; and &quot;2 endings discovered&quot; and shows ? ? ? instead of the total.
-* The first passage of each tradition has a hidden marker, `&lt;span class=&quot;tradition&quot; data-tradition=&quot;recension&quot;&gt;&lt;/span&gt;`, so the footer counter knows which tradition the player is in.
+* The Who (snippet) passage holds the hidden marker that tells the footer counter which account the player is in.
+
+&#39;&#39;4a. The three accounts and the story variables&#39;&#39;
+The &quot;Who are you?&quot; passages set three story variables, which every later passage can test:
+* `$account` is &quot;greek&quot;, &quot;latin&quot; or &quot;menologion&quot;.
+* `$name` is the name in that account (Carpus or Karpos; Papylus, Pamfilus or Papylos; Agathonice or Agathonike).
+* `$role` is the title shown after the name, or &quot;&quot; for none.
+Put `(display: &quot;Who (snippet)&quot;)` at the top of each passage after the choice: it shows the &quot;You are...&quot; bar and records the account.
+Lines that differ between accounts go in hooks:
+`(if: $account is &quot;latin&quot;)[Latin text](else:)[other text]`
+Choices that exist in only one account go in hooks too, which is how an answer opens or blocks a path.
+To show a choice only once an ending of an account has been found, wrap it: `&lt;span class=&quot;unlock&quot; data-needs=&quot;menologion&quot;&gt;...&lt;/span&gt;`. A `&lt;span class=&quot;locked&quot; data-needs=&quot;menologion&quot;&gt;` shows only until then (the hint about Agathodorus).
+
+&#39;&#39;4c. Draft passages and Looks passages&#39;&#39;
+Passages tagged draft were written by Claude for you to revise; remove the tag once a passage is yours. Passages tagged looks hold sets of things to look at, so the same set can be put inside several scenes with `(display: &quot;Looks: tribunal (Carpus)&quot;)` inside the scene&#39;s div. A look can carry data-src and data-loc, exactly like a footnote, to show its source.
 
 &#39;&#39;4b. Picture style&#39;&#39;
 At the top of Story JavaScript, ART_STYLE: &#39;color&#39; gives 16-colour pictures; &#39;mono&#39; gives one colour on black, like the original Oregon Trail. MONO_COLOR picks that colour.
@@ -1677,7 +2907,7 @@ The one-colour pictures are a separate set, drawn in the ONE-COLOUR SCENES secti
 One-colour scenes available: acropolis, choice, procession, defiant, offering, stake, market, leap, vigil.
 
 &#39;&#39;5. Controls&#39;&#39;
-Keys 1 to 9 choose the numbered links in a passage; N switches notes on or off. To keep a link from being numbered, wrap it in `&lt;span class=&quot;no-number&quot;&gt;...&lt;/span&gt;`.</tw-passagedata></tw-storydata>
+Keys 1 to 9 choose the numbered links in a passage; N switches notes on or off; M switches the music on or off. The music follows the picture in each passage: its calm-to-intense levels are the INTENSITY list in section 8 of Story JavaScript, and its tunes are the PHRASES lists. To keep a link from being numbered, wrap it in `&lt;span class=&quot;no-number&quot;&gt;...&lt;/span&gt;`.</tw-passagedata></tw-storydata>
 <script title="Twine engine code" data-main="harlowe">(function(){"use strict";
 var require,define;!function(){var e={},r={};require=function(i){var n=e[i];return n&&(r[i]=n[1].apply(void 0,n[0].map(require)),e[i]=void 0),r[i]},(define=function(r,i,n){if("function"==typeof r)return r();e[r]=[i,n]}).amd=!0}();/*!
  * https://github.com/paulmillr/es6-shim
