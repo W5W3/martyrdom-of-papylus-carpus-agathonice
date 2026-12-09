@@ -24,19 +24,3 @@ account, the Latin account, or the Menologion of Basil II, and each tells the st
 |---|---|
 | `index.html` | The published game (what GitHub Pages serves) |
 | `martyrdom.twee` | The source, for importing into Twine (Library → Import) |
-
-Inside the story, the **Author Guide** passage explains how to add footnotes, sources, pictures and endings.
-
-## Updating the site
-
-1. Edit the story in Twine.
-2. **Build → Publish to File**, and save it over `index.html` in this folder.
-3. Optionally **Build → Export as Twee** and save over `martyrdom.twee`, so the source stays in step.
-4. Commit and push; GitHub Pages updates within a minute or two.
-
-## Sources
-
-Herbert Musurillo, ed. and trans., *The Acts of the Christian Martyrs* (Oxford: Clarendon Press, 1972);
-E. C. E. Owen, trans., *Some Authentic Acts of the Early Martyrs* (Oxford: Clarendon Press, 1927);
-the *Menologion of Basil II*, p. 112, trans. Charles Kuper (Dumbarton Oaks);
-Eusebius, *Ecclesiastical History* 4.15.48. The icon shown in the game is from the Orthodox Church in America.
